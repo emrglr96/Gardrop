@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { listUsersForAdmin } from "@/lib/data/users";
-import { schemaStatus } from "@/lib/data/setup";
+import { ensureSchema } from "@/lib/data/setup";
 import { dbConfigured } from "@/lib/db";
 import { storageConfigured } from "@/lib/storage";
 import { formatDate } from "@/lib/format";
@@ -16,8 +16,16 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const db = dbConfigured();
   const blob = storageConfigured();
-  const schema = db ? await schemaStatus() : { ready: false, tables: [] };
-  const users = schema.ready ? await listUsersForAdmin() : [];
+  const schema = db ? await ensureSchema() : { ready: false, tables: [] as string[] };
+  let users: Awaited<ReturnType<typeof listUsersForAdmin>> = [];
+  let listError: string | undefined;
+  if (schema.ready) {
+    try {
+      users = await listUsersForAdmin();
+    } catch (e) {
+      listError = e instanceof Error ? e.message : String(e);
+    }
+  }
 
   return (
     <main className="mx-auto min-h-dvh max-w-lg p-4">
@@ -30,6 +38,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
       {sp.kuruldu && <p className="card mb-4 border-accent/40 text-sm">Veritabanı şeması güncel.</p>}
       {sp.hata && <p className="card mb-4 text-sm text-danger">Hata: {sp.hata}</p>}
+      {schema.error && <p className="card mb-4 text-sm text-danger">Şema hatası: {schema.error}</p>}
+      {listError && <p className="card mb-4 text-sm text-danger">Kişiler okunamadı: {listError}</p>}
 
       <section className="card mb-4">
         <h2 className="mb-2 font-semibold">Durum</h2>
