@@ -29,8 +29,11 @@ Bu notlar uygulamanın içinde gösterilmez; yöneticinin bilmesi için burada.
 - Kişisel bağlantıyı mesajlaşma uygulamalarında paylaşma; ekran görüntüsünde görünmesin.
 - Ücretsiz Neon projesi uzun süre kullanılmazsa uyku moduna geçer; ilk açılış 1–2 saniye gecikebilir, veri kaybolmaz.
 - Vercel Blob ücretsiz kotası 1 GB. Parça başı ~150 KB ile birkaç bin parça sığar.
+- AI etiketleme parça başına bir Claude çağrısı yapar (küçük resim, kısa cevap). Maliyet parça başına yaklaşık 0,01 ₺–0,05 ₺ düzeyinde; aylık kullanım Anthropic Console'dan takip edilir. Anahtar yoksa ya da çağrı başarısız olursa parça varsayılan etiketlerle yine kaydedilir.
+- Arka plan silme tamamen telefonda çalışır; fotoğraf hiçbir dış servise gitmez. İlk kullanımda ~80 MB model iner (Wi-Fi önerilir), sonra tarayıcı önbelleğinde kalır.
+- Fotoğraflar `items/<kişi_id>/<parça_id>.webp` yolunda durur. Parça silinince ve kişi silinince Blob'dan da silinir.
 
 ## Yol haritası notu (kullanıcı isteği, 03.12.2026)
 
 - Gardrop sekmesinde gerçek gardrop görünümü: parça fotoğrafları askıda/rafta gibi gruplanmış.
-- Kombin oluştururken ortam seçimi: iş, kafe, akşam yemeği, şık, parti, günlük, spor; mevsim seçimi (otomatik tarih + elle değiştirilebilir). Öneri bu iki seçime göre gelir. (Aşama 3)
+- Kombin oluştururken ortam seçimi: iş, kafe, akşam yemeği, şık, parti, günlük, spor; mevsim seçimi (otomatik tarih + elle değiştirilebilir). Öneri bu iki seçime göre gelir. (Aşama 3'te yapıldı; `lib/outfit/engine.ts`, kurallar `RULES` tablosunda düzenlenebilir.)
