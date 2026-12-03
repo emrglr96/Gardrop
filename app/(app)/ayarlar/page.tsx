@@ -28,7 +28,7 @@ export default async function AyarlarPage({ searchParams }: { searchParams: Prom
       <div className="flex flex-col gap-4 p-4">
         {sp.yeni && (
           <div className="card border-accent/40 bg-accent/5">
-            <p className="font-medium">Hoş geldin, {user.name} 👋</p>
+            <p className="font-medium">Hoş geldin, {user.name}</p>
             <p className="mt-1 text-sm text-muted">
               Gardrobun hazır. Aşağıdaki kişisel bağlantını kaydet: başka bir cihazda açınca doğrudan giriş yapar.
               Şifren yok; bu bağlantı senin anahtarın, kimseyle paylaşma.
