@@ -13,7 +13,6 @@ export default async function AdminPage() {
   await requireAdmin();
   const configured = supabaseConfigured();
   const users = configured ? await listUsersForAdmin() : [];
-  const supaRef = process.env.NEXT_PUBLIC_SUPABASE_URL?.match(/https:\/\/([a-z0-9]+)\./)?.[1];
 
   return (
     <main className="mx-auto min-h-dvh max-w-lg p-4">
@@ -23,27 +22,6 @@ export default async function AdminPage() {
           <button className="btn-secondary px-3 py-2 text-sm">Çık</button>
         </form>
       </header>
-
-      <section className="card mb-4">
-        <h2 className="mb-2 font-semibold">Veri nerede?</h2>
-        <ul className="flex flex-col gap-1 text-sm text-muted">
-          <li>Tablolar ve fotoğraflar: Supabase projesi {supaRef ? <code>{supaRef}</code> : "(env eksik)"}.</li>
-          <li>
-            {supaRef ? (
-              <>
-                <a className="text-accent underline" href={`https://supabase.com/dashboard/project/${supaRef}/editor`}>Tablo editörü</a>
-                {" · "}
-                <a className="text-accent underline" href={`https://supabase.com/dashboard/project/${supaRef}/storage/buckets`}>Storage</a>
-                {" · "}
-                <a className="text-accent underline" href={`https://supabase.com/dashboard/project/${supaRef}/sql/new`}>SQL</a>
-              </>
-            ) : (
-              "Supabase bağlanınca panel bağlantıları burada görünür."
-            )}
-          </li>
-          <li>Uygulama, loglar, env: Vercel panosu.</li>
-        </ul>
-      </section>
 
       <section className="card">
         <h2 className="mb-3 font-semibold">Kişiler ({users.length})</h2>
