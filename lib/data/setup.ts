@@ -9,8 +9,9 @@ export async function runSchema(): Promise<{ ok: true } | { ok: false; error: st
     const file = path.join(process.cwd(), "db", "schema.sql");
     const text = await readFile(file, "utf8");
     const statements = text
+      .replace(/--[^\n]*/g, "") // önce yorumlar (satır sonu yorumları ';' bölmesini bozmasın)
       .split(/;\s*\n/)
-      .map((s) => s.replace(/^\s*--.*$/gm, "").trim())
+      .map((s) => s.trim())
       .filter(Boolean);
     const q = sql();
     for (const st of statements) await q.query(st);
