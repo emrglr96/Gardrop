@@ -75,8 +75,11 @@ export async function removeBackgroundInBrowser(src: Blob, onProgress?: (p: numb
   const img = await loadBitmap(src);
   const w = img.width;
   const h = img.height;
-  const m = new Uint8Array(await maskBlob.arrayBuffer());
-  if (m.length !== w * h) throw new Error("Maske boyutu uyuşmadı.");
+  const raw = new Uint8Array(await maskBlob.arrayBuffer());
+  // Kütüphane maskeyi tek kanal (w*h) ya da RGBA (w*h*4, alpha son kanal) olarak verebilir.
+  const stride = raw.length === w * h ? 1 : raw.length === w * h * 4 ? 4 : 0;
+  if (!stride) throw new Error(`Maske boyutu uyuşmadı (${raw.length} / ${w}x${h}).`);
+  const maskAt = (j: number) => raw[stride === 1 ? j : j * 4 + 3];
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -89,7 +92,7 @@ export async function removeBackgroundInBrowser(src: Blob, onProgress?: (p: numb
   const HI = 170;
   const d = pix.data;
   for (let i = 0, j = 0; i < d.length; i += 4, j++) {
-    const a = m[j];
+    const a = maskAt(j);
     const k = a <= LO ? 0 : a >= HI ? 1 : (a - LO) / (HI - LO);
     if (k === 1) continue;
     d[i] = Math.round(d[i] * k + 255 * (1 - k));

@@ -20,6 +20,7 @@ interface Pending {
   /** Arka plan silinmeden önceki fotoğraf (AI renk etiketi için). */
   original?: Blob;
   bgDone?: boolean;
+  bgFailed?: boolean;
   item?: Item;
   ai?: boolean;
   error?: string;
@@ -89,8 +90,9 @@ export function NewItemFlow({ wardrobes, defaultWardrobeId }: { wardrobes: Wardr
               : x,
           ),
         );
-      } catch {
-        patch(next.key, { bgDone: true, status: "hazir" });
+      } catch (e) {
+        // Arka plan silinemedi: orijinalle devam, kullanıcıya küçük not.
+        patch(next.key, { bgDone: true, bgFailed: true, status: "hazir", error: e instanceof Error ? e.message : "Arka plan silinemedi" });
       } finally {
         bgBusy.current = false;
         setQueue((q) => [...q]); // kuyruğu yeniden değerlendir
@@ -108,7 +110,7 @@ export function NewItemFlow({ wardrobes, defaultWardrobeId }: { wardrobes: Wardr
     fd.set("wardrobe_id", wardrobeId);
     fd.set("photo", p.photo!, `foto.${extForBlob(p.photo!)}`);
     fd.set("thumb", p.thumb!, `kucuk.${extForBlob(p.thumb!)}`);
-    if (p.bgDone && p.original) fd.set("original", p.original, `orijinal.${extForBlob(p.original)}`);
+    if (p.bgDone && !p.bgFailed && p.original) fd.set("original", p.original, `orijinal.${extForBlob(p.original)}`);
     const res = await fetch("/api/parca/yukle", { method: "POST", body: fd });
     if (!res.ok) {
       const j = (await res.json().catch(() => ({}))) as { error?: string };
@@ -195,8 +197,13 @@ export function NewItemFlow({ wardrobes, defaultWardrobeId }: { wardrobes: Wardr
                   {p.status === "hata" && p.error && <span className="block truncate">{p.error}</span>}
                 </div>
               )}
-              {p.status === "hazir" && p.bgDone && (
+              {p.status === "hazir" && p.bgDone && !p.bgFailed && (
                 <span className="absolute left-1.5 top-1.5 rounded-full bg-black/55 px-2 py-0.5 text-[10px] text-white">arka plan yok</span>
+              )}
+              {p.status === "hazir" && p.bgFailed && (
+                <span className="absolute left-1.5 top-1.5 rounded-full bg-black/55 px-2 py-0.5 text-[10px] text-white" title={p.error}>
+                  arka plan silinemedi
+                </span>
               )}
               {(p.status === "hazir" || p.status === "hata" || p.status === "hazirlaniyor" || p.status === "arkaplan") && (
                 <button
