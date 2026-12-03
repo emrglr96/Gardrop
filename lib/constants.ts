@@ -1,0 +1,115 @@
+// Sabit değer listeleri. AI etiketleme ve formlar bu listelere zorlanır.
+
+export const SLOTS = [
+  "ust",
+  "alt",
+  "dis",
+  "ayakkabi",
+  "aksesuar",
+  "tek_parca",
+  "ic_giyim",
+  "corap",
+  "ev_giyim",
+] as const;
+export type Slot = (typeof SLOTS)[number];
+
+export const SLOT_LABELS: Record<Slot, string> = {
+  ust: "Üst",
+  alt: "Alt",
+  dis: "Dış",
+  ayakkabi: "Ayakkabı",
+  aksesuar: "Aksesuar",
+  tek_parca: "Tek parça",
+  ic_giyim: "İç giyim",
+  corap: "Çorap",
+  ev_giyim: "Ev / Pijama",
+};
+
+// Kombin motoruna giren slotlar. İç giyim, çorap ve ev giyimi takip edilir ama kombine girmez.
+export const OUTFIT_SLOTS: Slot[] = ["ust", "alt", "dis", "ayakkabi", "aksesuar", "tek_parca"];
+
+export const CATEGORIES: Record<Slot, string[]> = {
+  ust: ["tisort", "gomlek", "polo", "kazak", "sweatshirt", "hirka", "atlet", "bluz"],
+  alt: ["chino", "kot", "kumas_pantolon", "esofman", "sort", "etek"],
+  dis: ["ceket", "blazer", "mont", "kaban", "yelek", "yagmurluk", "trenckot"],
+  ayakkabi: ["sneaker", "bot", "klasik", "loafer", "sandalet", "terlik", "spor_ayakkabi"],
+  aksesuar: ["kemer", "saat", "sapka", "atki", "canta", "gozluk", "kravat", "eldiven"],
+  tek_parca: ["elbise", "tulum", "takim"],
+  ic_giyim: ["boxer", "slip", "atlet_ic", "sutyen", "kulot", "termal"],
+  corap: ["corap", "soket", "patik", "kulotlu_corap"],
+  ev_giyim: ["pijama", "ev_sortu", "bornoz", "ev_tisortu", "sabahlik"],
+};
+
+export const CATEGORY_LABELS: Record<string, string> = {
+  tisort: "Tişört", gomlek: "Gömlek", polo: "Polo", kazak: "Kazak", sweatshirt: "Sweatshirt",
+  hirka: "Hırka", atlet: "Atlet", bluz: "Bluz",
+  chino: "Chino", kot: "Kot", kumas_pantolon: "Kumaş pantolon", esofman: "Eşofman", sort: "Şort", etek: "Etek",
+  ceket: "Ceket", blazer: "Blazer", mont: "Mont", kaban: "Kaban", yelek: "Yelek", yagmurluk: "Yağmurluk", trenckot: "Trençkot",
+  sneaker: "Sneaker", bot: "Bot", klasik: "Klasik", loafer: "Loafer", sandalet: "Sandalet", terlik: "Terlik", spor_ayakkabi: "Spor ayakkabı",
+  kemer: "Kemer", saat: "Saat", sapka: "Şapka", atki: "Atkı", canta: "Çanta", gozluk: "Gözlük", kravat: "Kravat", eldiven: "Eldiven",
+  elbise: "Elbise", tulum: "Tulum", takim: "Takım",
+  boxer: "Boxer", slip: "Slip", atlet_ic: "İç atlet", sutyen: "Sütyen", kulot: "Külot", termal: "Termal",
+  corap: "Çorap", soket: "Soket", patik: "Patik", kulotlu_corap: "Külotlu çorap",
+  pijama: "Pijama", ev_sortu: "Ev şortu", bornoz: "Bornoz", ev_tisortu: "Ev tişörtü", sabahlik: "Sabahlık",
+};
+
+export const COLORS = [
+  "siyah", "beyaz", "gri", "lacivert", "mavi", "bej", "kahve", "haki",
+  "yesil", "bordo", "kirmizi", "sari", "turuncu", "mor", "pembe",
+] as const;
+export type Color = (typeof COLORS)[number];
+
+export const COLOR_LABELS: Record<Color, string> = {
+  siyah: "Siyah", beyaz: "Beyaz", gri: "Gri", lacivert: "Lacivert", mavi: "Mavi", bej: "Bej",
+  kahve: "Kahve", haki: "Haki", yesil: "Yeşil", bordo: "Bordo", kirmizi: "Kırmızı", sari: "Sarı",
+  turuncu: "Turuncu", mor: "Mor", pembe: "Pembe",
+};
+
+// Arayüzde renk noktası için
+export const COLOR_HEX: Record<Color, string> = {
+  siyah: "#111111", beyaz: "#f5f5f5", gri: "#8a8a8a", lacivert: "#1f2a5a", mavi: "#3b7dd8", bej: "#d8c3a5",
+  kahve: "#6b4a2b", haki: "#7a7a4a", yesil: "#2f8f4e", bordo: "#7a1f2e", kirmizi: "#d6303a", sari: "#e8c33a",
+  turuncu: "#e8832a", mor: "#7a3fa8", pembe: "#e58bb0",
+};
+
+export const PATTERNS = ["duz", "cizgili", "kareli", "desenli"] as const;
+export type Pattern = (typeof PATTERNS)[number];
+export const PATTERN_LABELS: Record<Pattern, string> = {
+  duz: "Düz", cizgili: "Çizgili", kareli: "Kareli", desenli: "Desenli",
+};
+
+export const FORMALITY_LABELS: Record<number, string> = {
+  1: "Spor / ev", 2: "Günlük", 3: "Smart casual", 4: "Resmi",
+};
+
+export const SEASONS = ["ilkbahar", "yaz", "sonbahar", "kis"] as const;
+export type Season = (typeof SEASONS)[number];
+export const SEASON_LABELS: Record<Season, string> = {
+  ilkbahar: "İlkbahar", yaz: "Yaz", sonbahar: "Sonbahar", kis: "Kış",
+};
+
+export const WARMTH_LABELS: Record<number, string> = { 1: "İnce", 2: "Orta", 3: "Kalın" };
+
+export const OCCASIONS = ["ofis", "gunluk", "spor", "disari", "ozel"] as const;
+export type Occasion = (typeof OCCASIONS)[number];
+export const OCCASION_LABELS: Record<Occasion, string> = {
+  ofis: "Ofis", gunluk: "Günlük", spor: "Spor", disari: "Dışarı", ozel: "Özel",
+};
+
+export const STATUSES = ["aktif", "arsiv", "wishlist"] as const;
+export type Status = (typeof STATUSES)[number];
+
+export const DEFAULT_WARDROBES: { name: string; icon: string }[] = [
+  { name: "Gardrop", icon: "👕" },
+  { name: "Ayakkabılık", icon: "👟" },
+  { name: "Çekmece", icon: "🧦" },
+];
+
+/** Bugünün tarihine göre mevsim (kuzey yarımküre). */
+export function seasonForDate(d: Date = new Date()): Season {
+  const m = d.getMonth() + 1;
+  if (m >= 3 && m <= 5) return "ilkbahar";
+  if (m >= 6 && m <= 8) return "yaz";
+  if (m >= 9 && m <= 11) return "sonbahar";
+  return "kis";
+}
