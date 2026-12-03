@@ -90,11 +90,25 @@ export const SEASON_LABELS: Record<Season, string> = {
 
 export const WARMTH_LABELS: Record<number, string> = { 1: "İnce", 2: "Orta", 3: "Kalın" };
 
-export const OCCASIONS = ["ofis", "gunluk", "spor", "disari", "ozel"] as const;
+export const OCCASIONS = ["gunluk", "is", "kafe", "aksam_yemegi", "sik", "parti", "spor"] as const;
 export type Occasion = (typeof OCCASIONS)[number];
 export const OCCASION_LABELS: Record<Occasion, string> = {
-  ofis: "Ofis", gunluk: "Günlük", spor: "Spor", disari: "Dışarı", ozel: "Özel",
+  gunluk: "Günlük",
+  is: "İş",
+  kafe: "Kafe",
+  aksam_yemegi: "Akşam yemeği",
+  sik: "Şık",
+  parti: "Parti",
+  spor: "Spor",
 };
+
+/** Ay numarasından mevsim (0 = Ocak). */
+export function seasonForMonth(month: number): Season {
+  if (month === 11 || month <= 1) return "kis";
+  if (month <= 4) return "ilkbahar";
+  if (month <= 7) return "yaz";
+  return "sonbahar";
+}
 
 export const STATUSES = ["aktif", "arsiv", "wishlist"] as const;
 export type Status = (typeof STATUSES)[number];

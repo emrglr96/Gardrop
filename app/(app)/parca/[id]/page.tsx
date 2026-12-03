@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { getItem, itemStats } from "@/lib/data/items";
+import { listOutfitsForItem } from "@/lib/data/outfits";
+import { OutfitStrip } from "@/components/outfit-strip";
 import { listWardrobes } from "@/lib/data/wardrobes";
 import { PageHeader } from "@/components/page-header";
 import { ItemForm } from "@/components/item-form";
@@ -22,7 +24,7 @@ export default async function ParcaPage({
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const item = await getItem(user.id, id);
   if (!item) notFound();
-  const [wardrobes, stats] = await Promise.all([listWardrobes(user.id), itemStats(user.id, id)]);
+  const [wardrobes, stats, outfits] = await Promise.all([listWardrobes(user.id), itemStats(user.id, id), listOutfitsForItem(user.id, id)]);
   const wardrobe = wardrobes.find((w) => w.id === item.wardrobe_id);
   const cpw = item.price != null && stats.wear_count > 0 ? item.price / stats.wear_count : null;
 
@@ -76,11 +78,29 @@ export default async function ParcaPage({
         </section>
 
         <section className="card">
-          <h2 className="mb-1 font-semibold">Kombinler</h2>
-          <p className="text-sm text-muted">
-            {stats.outfit_count > 0 ? `${stats.outfit_count} kombinde yer alıyor.` : "Henüz bir kombinde yer almıyor."} Kombin önerileri bir
-            sonraki aşamada.
-          </p>
+          <h2 className="mb-2 font-semibold">Kombinler</h2>
+          {outfits.length === 0 ? (
+            <p className="text-sm text-muted">
+              Henüz bir kombinde yer almıyor.{" "}
+              <Link href="/kombin" className="underline">
+                Kombin öner
+              </Link>
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {outfits.map((o) => (
+                <li key={o.id}>
+                  <Link href={`/kombin/${o.id}`} className="block">
+                    <p className="mb-1 text-sm font-medium">
+                      {o.favorite && "★ "}
+                      {o.name ?? "Kombin"} <span className="text-xs text-muted">· {o.wear_count} giyim</span>
+                    </p>
+                    <OutfitStrip items={o.items} size="sm" link={false} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <div className="grid grid-cols-2 gap-3">
