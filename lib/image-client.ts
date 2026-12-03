@@ -57,16 +57,50 @@ export async function resizeImage(src: Blob, maxSide: number, quality = 0.82, ke
   return { blob, width: w, height: h };
 }
 
-/** Arka planı tarayıcıda siler (model ilk seferde indirilir). Hata olursa fırlatır; çağıran orijinale döner. */
+/**
+ * Arka planı tarayıcıda siler (model ilk seferde indirilir). Hata olursa fırlatır; çağıran orijinale döner.
+ * Model yalnızca maske üretir; ürün pikselleri orijinalden alınır, maske sertleştirilir ve beyaz zemine
+ * bindirilir. Böylece ürünün rengi değişmez, yarı saydam "solgun" alanlar oluşmaz.
+ */
 export async function removeBackgroundInBrowser(src: Blob, onProgress?: (p: number) => void): Promise<Blob> {
   const mod = await import("@imgly/background-removal");
-  return mod.removeBackground(src, {
-    model: "isnet_quint8",
-    output: { format: "image/png", quality: 0.9 },
+  // Yalnızca maske (ham alpha8: w*h bayt), kaynakla aynı boyutta.
+  const maskBlob = await mod.segmentForeground(src, {
+    model: "isnet_fp16",
+    output: { format: "image/x-alpha8" },
     progress: (_key, current, total) => {
       if (onProgress && total > 0) onProgress(current / total);
     },
   });
+  const img = await loadBitmap(src);
+  const w = img.width;
+  const h = img.height;
+  const m = new Uint8Array(await maskBlob.arrayBuffer());
+  if (m.length !== w * h) throw new Error("Maske boyutu uyuşmadı.");
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  ctx.drawImage(img, 0, 0, w, h);
+  const pix = ctx.getImageData(0, 0, w, h);
+
+  // Sert eşik + dar yumuşak kenar: ürün pikselleri olduğu gibi kalır, arka plan beyaz olur.
+  const LO = 70;
+  const HI = 170;
+  const d = pix.data;
+  for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+    const a = m[j];
+    const k = a <= LO ? 0 : a >= HI ? 1 : (a - LO) / (HI - LO);
+    if (k === 1) continue;
+    d[i] = Math.round(d[i] * k + 255 * (1 - k));
+    d[i + 1] = Math.round(d[i + 1] * k + 255 * (1 - k));
+    d[i + 2] = Math.round(d[i + 2] * k + 255 * (1 - k));
+  }
+  ctx.putImageData(pix, 0, 0);
+  if ("close" in img) img.close();
+  const out = (await canvasToBlob(canvas, "image/webp", 0.9)) ?? (await canvasToBlob(canvas, "image/jpeg", 0.9));
+  if (!out) throw new Error("Arka plan işlenemedi.");
+  return out;
 }
 
 export function extForBlob(b: Blob): string {

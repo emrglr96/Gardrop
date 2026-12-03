@@ -13,7 +13,7 @@ const TYPES = new Set(["image/webp", "image/png", "image/jpeg"]);
 const ext = (t: string) => (t === "image/png" ? "png" : t === "image/jpeg" ? "jpg" : "webp");
 
 /**
- * Parça yükleme: FormData { wardrobe_id, photo (≤1200px), thumb (≤300px) }.
+ * Parça yükleme: FormData { wardrobe_id, photo (≤1200px), thumb (≤300px), original? (etiketleme için) }.
  * Fotoğraflar Blob'a yazılır, AI etiketleme denenir (başarısızsa varsayılan etiketler), kayıt yazılır.
  */
 export async function POST(request: NextRequest) {
@@ -30,6 +30,7 @@ export async function POST(request: NextRequest) {
   const wardrobeId = String(form.get("wardrobe_id") ?? "");
   const photo = form.get("photo");
   const thumb = form.get("thumb");
+  const original = form.get("original"); // arka planı silinmemiş hali; etiketleme için (isteğe bağlı)
   if (!(photo instanceof Blob) || !(thumb instanceof Blob)) return NextResponse.json({ error: "Fotoğraf eksik." }, { status: 400 });
   if (!TYPES.has(photo.type) || !TYPES.has(thumb.type)) return NextResponse.json({ error: "Desteklenmeyen biçim." }, { status: 400 });
   if (photo.size > MAX_BYTES || thumb.size > 1024 * 1024) return NextResponse.json({ error: "Fotoğraf çok büyük." }, { status: 413 });
@@ -40,12 +41,13 @@ export async function POST(request: NextRequest) {
   const id = crypto.randomUUID();
   const pPath = photoPath("items", user.id, `${id}.${ext(photo.type)}`);
   const tPath = photoPath("items", user.id, `${id}_t.${ext(thumb.type)}`);
-  const bytes = new Uint8Array(await photo.arrayBuffer());
+  const tagSrc = original instanceof Blob && TYPES.has(original.type) && original.size <= MAX_BYTES ? original : photo;
+  const bytes = new Uint8Array(await tagSrc.arrayBuffer());
 
   const [, , tags] = await Promise.all([
     putPhoto(pPath, photo, photo.type),
     putPhoto(tPath, thumb, thumb.type),
-    tagItemPhoto(bytes, photo.type as "image/webp" | "image/png" | "image/jpeg"),
+    tagItemPhoto(bytes, tagSrc.type as "image/webp" | "image/png" | "image/jpeg"),
   ]);
 
   const base = tags ?? coerceTags({ slot: guessSlotForWardrobe(wardrobe.kind), name: "" });

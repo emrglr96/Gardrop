@@ -17,6 +17,8 @@ interface Pending {
   progress: number;
   photo?: Blob;
   thumb?: Blob;
+  /** Arka plan silinmeden önceki fotoğraf (AI renk etiketi için). */
+  original?: Blob;
   bgDone?: boolean;
   item?: Item;
   ai?: boolean;
@@ -57,7 +59,7 @@ export function NewItemFlow({ wardrobes, defaultWardrobeId }: { wardrobes: Wardr
       for (const it of items) {
         try {
           const [photo, thumb] = await Promise.all([resizeImage(it.file, 1200, 0.82), resizeImage(it.file, 300, 0.8)]);
-          patch(it.key, { photo: photo.blob, thumb: thumb.blob, status: "hazir" });
+          patch(it.key, { photo: photo.blob, thumb: thumb.blob, original: photo.blob, status: "hazir" });
         } catch (e) {
           patch(it.key, { status: "hata", error: e instanceof Error ? e.message : "Fotoğraf okunamadı" });
         }
@@ -78,7 +80,7 @@ export function NewItemFlow({ wardrobes, defaultWardrobeId }: { wardrobes: Wardr
       patch(next.key, { status: "arkaplan", progress: 0 });
       try {
         const cut = await removeBackgroundInBrowser(next.photo!, (p) => patch(next.key, { progress: p }));
-        const [photo, thumb] = await Promise.all([resizeImage(cut, 1200, 0.85, true), resizeImage(cut, 300, 0.8, true)]);
+        const [photo, thumb] = await Promise.all([resizeImage(cut, 1200, 0.85), resizeImage(cut, 300, 0.8)]);
         setQueue((q) =>
           q.map((x) =>
             // Bu arada kullanıcı kaydetmiş olabilir; o zaman dokunma.
@@ -106,6 +108,7 @@ export function NewItemFlow({ wardrobes, defaultWardrobeId }: { wardrobes: Wardr
     fd.set("wardrobe_id", wardrobeId);
     fd.set("photo", p.photo!, `foto.${extForBlob(p.photo!)}`);
     fd.set("thumb", p.thumb!, `kucuk.${extForBlob(p.thumb!)}`);
+    if (p.bgDone && p.original) fd.set("original", p.original, `orijinal.${extForBlob(p.original)}`);
     const res = await fetch("/api/parca/yukle", { method: "POST", body: fd });
     if (!res.ok) {
       const j = (await res.json().catch(() => ({}))) as { error?: string };
