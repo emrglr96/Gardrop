@@ -21,6 +21,16 @@ export default async function GardropPage() {
           </Link>
         }
       />
+      {total > 0 && (
+        <div className="flex gap-2 px-4 pt-4">
+          <Link href="/parcalar" className="btn-secondary flex-1 py-3 text-sm">
+            Tüm parçalar ({total})
+          </Link>
+          <Link href="/parca/yeni" className="btn-primary flex-1 py-3 text-sm">
+            <IconPlus size={18} /> Parça ekle
+          </Link>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3 p-4">
         {wardrobes.map((w, i) => (
           <WardrobeCard key={w.id} w={w} priority={i < 2} />

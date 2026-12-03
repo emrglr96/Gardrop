@@ -3,21 +3,23 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { getWardrobe } from "@/lib/data/wardrobes";
+import { listItems } from "@/lib/data/items";
 import { WARDROBE_COLOR_HEX, wardrobeKindImage } from "@/lib/constants";
-import { EmptyState } from "@/components/empty-state";
-import { IconChevronLeft, IconSettings } from "@/components/icons";
+import { ItemGrid } from "@/components/item-grid";
+import { IconChevronLeft, IconPlus, IconSettings } from "@/components/icons";
 
 export default async function WardrobePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
   const { id } = await params;
   const w = await getWardrobe(user.id, id);
   if (!w) notFound();
+  const items = await listItems(user.id, { wardrobeId: w.id });
   const hex = WARDROBE_COLOR_HEX[w.color];
-  const n = w.item_count ?? 0;
+  const n = items.length;
 
   return (
     <>
-      <div className="relative h-56 w-full overflow-hidden">
+      <div className="relative h-52 w-full overflow-hidden">
         <Image src={wardrobeKindImage(w.kind)} alt="" fill priority sizes="512px" className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/30" />
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3">
@@ -34,12 +36,25 @@ export default async function WardrobePage({ params }: { params: Promise<{ id: s
           <p className="text-sm text-white/80">{n === 0 ? "Henüz boş" : `${n} parça`}</p>
         </div>
       </div>
-      {n === 0 && (
-        <EmptyState
-          icon="camera"
-          title="Bu gardrop henüz boş"
-          text="Fotoğrafını çek, parça buraya eklensin. Parça ekleme akışı bir sonraki aşamada geliyor."
-        />
+      {n === 0 ? (
+        <div className="card mx-4 my-8 flex flex-col items-center gap-3 py-8 text-center">
+          <h2 className="text-lg font-semibold">Bu gardrop henüz boş</h2>
+          <p className="max-w-xs text-sm text-muted">Fotoğrafını çek; renk, tür ve mevsim etiketleri otomatik dolsun.</p>
+          <Link href={`/parca/yeni?gardrop=${w.id}`} className="btn-primary mt-1">
+            <IconPlus size={20} /> Parça ekle
+          </Link>
+        </div>
+      ) : (
+        <ItemGrid items={items} />
+      )}
+      {n > 0 && (
+        <Link
+          href={`/parca/yeni?gardrop=${w.id}`}
+          aria-label="Parça ekle"
+          className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom)+1rem)] right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-accent-fg shadow-lg active:scale-95"
+        >
+          <IconPlus size={26} />
+        </Link>
       )}
     </>
   );

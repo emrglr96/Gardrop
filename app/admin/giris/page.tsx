@@ -11,9 +11,9 @@ export default async function AdminGirisPage() {
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-6">
       <h1 className="mb-4 text-2xl font-semibold">Yönetici girişi</h1>
       <form action={adminGirisAction} className="card flex flex-col gap-3">
-        <input name="key" type="password" className="input" placeholder="APP_KEY" autoComplete="off" required />
+        <input name="key" type="password" className="input" placeholder="Yönetici anahtarı" autoComplete="off" required />
         <button className="btn-primary">Gir</button>
-        <p className="text-xs text-muted">Ya da uygulamayı /?k=&lt;APP_KEY&gt; ile aç.</p>
+        <p className="text-xs text-muted">Ya da sana verilen yönetici bağlantısıyla aç.</p>
       </form>
     </main>
   );
