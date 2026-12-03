@@ -29,3 +29,8 @@ Bu notlar uygulamanın içinde gösterilmez; yöneticinin bilmesi için burada.
 - Kişisel bağlantıyı mesajlaşma uygulamalarında paylaşma; ekran görüntüsünde görünmesin.
 - Ücretsiz Neon projesi uzun süre kullanılmazsa uyku moduna geçer; ilk açılış 1–2 saniye gecikebilir, veri kaybolmaz.
 - Vercel Blob ücretsiz kotası 1 GB. Parça başı ~150 KB ile birkaç bin parça sığar.
+
+## Yol haritası notu (kullanıcı isteği, 03.12.2026)
+
+- Gardrop sekmesinde gerçek gardrop görünümü: parça fotoğrafları askıda/rafta gibi gruplanmış.
+- Kombin oluştururken ortam seçimi: iş, kafe, akşam yemeği, şık, parti, günlük, spor; mevsim seçimi (otomatik tarih + elle değiştirilebilir). Öneri bu iki seçime göre gelir. (Aşama 3)
