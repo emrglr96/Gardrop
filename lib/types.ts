@@ -1,4 +1,4 @@
-import type { Color, Pattern, Season, Slot, Status, Occasion } from "./constants";
+import type { Color, Pattern, Season, Slot, Status, Occasion, WardrobeColor } from "./constants";
 
 export interface User {
   id: string;
@@ -12,6 +12,7 @@ export interface Wardrobe {
   user_id: string;
   name: string;
   icon: string | null;
+  color: WardrobeColor;
   sort_order: number;
   created_at: string;
 }

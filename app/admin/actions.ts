@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { ADMIN_COOKIE, LONG_COOKIE_SECONDS, adminCookieValue, cookieBase, isAppKey } from "@/lib/auth-shared";
 import { deleteUserCompletely } from "@/lib/data/users";
+import { runSchema } from "@/lib/data/setup";
 
 export async function adminGirisAction(form: FormData) {
   const key = String(form.get("key") ?? "");
@@ -26,4 +27,12 @@ export async function deleteUserAction(form: FormData) {
   if (!id) return;
   await deleteUserCompletely(id);
   revalidatePath("/admin");
+}
+
+export async function runSchemaAction() {
+  await requireAdmin();
+  const r = await runSchema();
+  revalidatePath("/admin");
+  if (!r.ok) redirect(`/admin?hata=${encodeURIComponent(r.error)}`);
+  redirect("/admin?kuruldu=1");
 }

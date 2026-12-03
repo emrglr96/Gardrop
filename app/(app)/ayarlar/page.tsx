@@ -7,11 +7,14 @@ import {
   deleteWardrobeAction,
   personalLink,
   renameUserAction,
-  renameWardrobeAction,
+  updateWardrobeAction,
   rotateKeyAction,
 } from "./actions";
 import { CopyButton } from "@/components/copy-button";
 import { ConfirmButton } from "@/components/confirm-button";
+import { ColorPicker } from "@/components/color-picker";
+import { IconCheck, IconTrash } from "@/components/icons";
+import { WARDROBE_COLOR_HEX } from "@/lib/constants";
 
 export const metadata = { title: "Ayarlar" };
 
@@ -44,28 +47,37 @@ export default async function AyarlarPage({ searchParams }: { searchParams: Prom
         <section id="gardroplar" className="card">
           <h2 className="mb-1 font-semibold">Gardroplar</h2>
           <p className="mb-3 text-sm text-muted">Parçalarını fiziksel yerlerine göre ayır: dolap, ayakkabılık, çekmece…</p>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-3">
             {wardrobes.map((w) => (
-              <li key={w.id} className="flex items-center gap-2">
-                <form action={renameWardrobeAction} className="flex flex-1 items-center gap-2">
+              <li key={w.id} className="rounded-2xl bg-surface-2 p-3">
+                <form action={updateWardrobeAction} className="flex flex-col gap-3">
                   <input type="hidden" name="id" value={w.id} />
-                  <input name="icon" defaultValue={w.icon ?? ""} className="input w-14 px-0 text-center" maxLength={4} aria-label="Simge" />
-                  <input name="name" defaultValue={w.name} className="input" maxLength={40} required aria-label="Gardrop adı" />
-                  <button className="btn-secondary shrink-0 px-3" aria-label="Kaydet">✓</button>
-                </form>
-                <form action={deleteWardrobeAction}>
-                  <input type="hidden" name="id" value={w.id} />
-                  <ConfirmButton message={`"${w.name}" silinsin mi? İçinde parça varsa silinmez.`} className="btn-danger px-3" ariaLabel="Sil">
-                    🗑
-                  </ConfirmButton>
+                  <div className="flex items-center gap-2">
+                    <span className="h-5 w-5 shrink-0 rounded-full" style={{ background: WARDROBE_COLOR_HEX[w.color] }} />
+                    <input name="name" defaultValue={w.name} className="input bg-surface" maxLength={40} required aria-label="Gardrop adı" />
+                    <button className="btn-secondary shrink-0 bg-surface px-3" aria-label="Kaydet">
+                      <IconCheck size={20} />
+                    </button>
+                    <ConfirmButton
+                      message={`"${w.name}" silinsin mi? İçinde parça varsa silinmez.`}
+                      className="btn-danger px-3"
+                      ariaLabel="Sil"
+                      formAction={deleteWardrobeAction}
+                    >
+                      <IconTrash size={20} />
+                    </ConfirmButton>
+                  </div>
+                  <ColorPicker name="color" value={w.color} idPrefix={w.id} />
                 </form>
               </li>
             ))}
           </ul>
-          <form action={addWardrobeAction} className="mt-3 flex items-center gap-2 border-t border-border pt-3">
-            <input name="icon" placeholder="🧦" className="input w-14 px-0 text-center" maxLength={4} aria-label="Simge" />
-            <input name="name" placeholder="Yeni gardrop (örn. Ayakkabılık)" className="input" maxLength={40} required />
-            <button className="btn-primary shrink-0 px-4">Ekle</button>
+          <form action={addWardrobeAction} className="mt-3 flex flex-col gap-3 border-t border-border pt-3">
+            <div className="flex items-center gap-2">
+              <input name="name" placeholder="Yeni gardrop (örn. Ayakkabılık)" className="input" maxLength={40} required />
+              <button className="btn-primary shrink-0 px-4">Ekle</button>
+            </div>
+            <ColorPicker name="color" value="tas" idPrefix="yeni" />
           </form>
         </section>
 

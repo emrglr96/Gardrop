@@ -2,8 +2,8 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { supabaseAdmin, supabaseConfigured } from "./supabase/admin";
-import { sha256Hex } from "./crypto";
+import { dbConfigured } from "./db";
+import { findUserByKey } from "./data/users";
 import { ADMIN_COOKIE, USER_COOKIE, isAdminCookie } from "./auth-shared";
 import type { User } from "./types";
 
@@ -11,15 +11,13 @@ import type { User } from "./types";
 export const getCurrentUser = cache(async (): Promise<User | null> => {
   const store = await cookies();
   const key = store.get(USER_COOKIE)?.value;
-  if (!key || !supabaseConfigured()) return null;
-  const hash = await sha256Hex(key);
-  const { data, error } = await supabaseAdmin()
-    .from("users")
-    .select("id,name,created_at,last_seen_at")
-    .eq("key_hash", hash)
-    .maybeSingle();
-  if (error || !data) return null;
-  return data as User;
+  if (!key || !dbConfigured()) return null;
+  try {
+    return await findUserByKey(key);
+  } catch {
+    // Tablo henüz kurulmamış olabilir; giriş ekranına düşer.
+    return null;
+  }
 });
 
 /** Giriş yoksa /giris'e yönlendirir. */

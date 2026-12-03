@@ -1,44 +1,46 @@
 import "server-only";
-import { supabaseAdmin } from "@/lib/supabase/admin";
+import { sql } from "@/lib/db";
 import { randomKey, sha256Hex } from "@/lib/crypto";
 import { DEFAULT_WARDROBES } from "@/lib/constants";
+import { deleteUserPhotos } from "@/lib/storage";
 import type { User } from "@/lib/types";
+
+
+export async function findUserByKey(key: string): Promise<User | null> {
+  const hash = await sha256Hex(key);
+  const rows = await sql()`
+    select id, name, created_at, last_seen_at from users where key_hash = ${hash} limit 1`;
+  return (rows[0] as User | undefined) ?? null;
+}
 
 /** Yeni kişi oluşturur, varsayılan gardropları açar; kişisel anahtarı (bir kez) döndürür. */
 export async function createUser(name: string): Promise<{ user: User; key: string }> {
   const key = randomKey();
   const key_hash = await sha256Hex(key);
-  const sb = supabaseAdmin();
-  const { data, error } = await sb
-    .from("users")
-    .insert({ name, key_hash, last_seen_at: new Date().toISOString() })
-    .select("id,name,created_at,last_seen_at")
-    .single();
-  if (error) throw new Error(error.message);
-  const user = data as User;
-  await sb.from("wardrobes").insert(
-    DEFAULT_WARDROBES.map((w, i) => ({ user_id: user.id, name: w.name, icon: w.icon, sort_order: i })),
-  );
+  const q = sql();
+  const rows = await q`
+    insert into users (name, key_hash, last_seen_at) values (${name}, ${key_hash}, now())
+    returning id, name, created_at, last_seen_at`;
+  const user = rows[0] as User;
+  for (let i = 0; i < DEFAULT_WARDROBES.length; i++) {
+    const w = DEFAULT_WARDROBES[i];
+    await q`insert into wardrobes (user_id, name, color, sort_order) values (${user.id}, ${w.name}, ${w.color}, ${i})`;
+  }
   return { user, key };
 }
 
 export async function touchUser(userId: string) {
-  await supabaseAdmin().from("users").update({ last_seen_at: new Date().toISOString() }).eq("id", userId);
+  await sql()`update users set last_seen_at = now() where id = ${userId}`;
 }
 
 export async function renameUser(userId: string, name: string) {
-  const { error } = await supabaseAdmin().from("users").update({ name }).eq("id", userId);
-  if (error) throw new Error(error.message);
+  await sql()`update users set name = ${name} where id = ${userId}`;
 }
 
 /** Kişisel anahtarı yeniler (eski bağlantılar geçersiz olur). */
 export async function rotateUserKey(userId: string): Promise<string> {
   const key = randomKey();
-  const { error } = await supabaseAdmin()
-    .from("users")
-    .update({ key_hash: await sha256Hex(key) })
-    .eq("id", userId);
-  if (error) throw new Error(error.message);
+  await sql()`update users set key_hash = ${await sha256Hex(key)} where id = ${userId}`;
   return key;
 }
 
@@ -48,32 +50,17 @@ export interface AdminUserRow extends User {
 }
 
 export async function listUsersForAdmin(): Promise<AdminUserRow[]> {
-  const sb = supabaseAdmin();
-  const { data: users, error } = await sb
-    .from("users")
-    .select("id,name,created_at,last_seen_at")
-    .order("created_at");
-  if (error) throw new Error(error.message);
-  const rows: AdminUserRow[] = [];
-  for (const u of (users ?? []) as User[]) {
-    const [{ count: items }, { count: wears }] = await Promise.all([
-      sb.from("items").select("id", { count: "exact", head: true }).eq("user_id", u.id),
-      sb.from("wears").select("id", { count: "exact", head: true }).eq("user_id", u.id),
-    ]);
-    rows.push({ ...u, item_count: items ?? 0, wear_count: wears ?? 0 });
-  }
-  return rows;
+  const rows = await sql()`
+    select u.id, u.name, u.created_at, u.last_seen_at,
+      (select count(*)::int from items i where i.user_id = u.id) as item_count,
+      (select count(*)::int from wears w where w.user_id = u.id) as wear_count
+    from users u order by u.created_at`;
+  return rows as AdminUserRow[];
 }
 
-/** Kişiyi, tüm verisini ve Storage'daki fotoğraflarını siler. */
+/** Kişiyi, tüm verisini ve Blob'daki fotoğraflarını siler. */
 export async function deleteUserCompletely(userId: string) {
-  const sb = supabaseAdmin();
-  for (const bucket of ["items", "fits"]) {
-    const { data: files } = await sb.storage.from(bucket).list(userId, { limit: 1000 });
-    if (files && files.length) {
-      await sb.storage.from(bucket).remove(files.map((f) => `${userId}/${f.name}`));
-    }
-  }
-  const { error } = await sb.from("users").delete().eq("id", userId);
-  if (error) throw new Error(error.message);
+  await deleteUserPhotos(userId);
+  await sql()`delete from users where id = ${userId}`;
 }
+

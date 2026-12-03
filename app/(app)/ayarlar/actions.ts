@@ -2,27 +2,27 @@
 import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
-import { createWardrobe, deleteWardrobe, renameWardrobe } from "@/lib/data/wardrobes";
+import { createWardrobe, deleteWardrobe, normalizeWardrobeColor, updateWardrobe } from "@/lib/data/wardrobes";
 import { renameUser, rotateUserKey } from "@/lib/data/users";
 import { LONG_COOKIE_SECONDS, USER_COOKIE, cookieBase } from "@/lib/auth-shared";
 
 export async function addWardrobeAction(form: FormData) {
   const user = await requireUser();
   const name = String(form.get("name") ?? "").trim().slice(0, 40);
-  const icon = String(form.get("icon") ?? "").trim().slice(0, 4) || null;
+  const color = normalizeWardrobeColor(form.get("color"));
   if (name.length < 1) return;
-  await createWardrobe(user.id, name, icon);
+  await createWardrobe(user.id, name, color);
   revalidatePath("/ayarlar");
   revalidatePath("/");
 }
 
-export async function renameWardrobeAction(form: FormData) {
+export async function updateWardrobeAction(form: FormData) {
   const user = await requireUser();
   const id = String(form.get("id") ?? "");
   const name = String(form.get("name") ?? "").trim().slice(0, 40);
-  const icon = String(form.get("icon") ?? "").trim().slice(0, 4) || null;
+  const color = normalizeWardrobeColor(form.get("color"));
   if (!id || name.length < 1) return;
-  await renameWardrobe(user.id, id, name, icon);
+  await updateWardrobe(user.id, id, name, color);
   revalidatePath("/ayarlar");
   revalidatePath("/");
 }

@@ -1,18 +1,23 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { listUsersForAdmin } from "@/lib/data/users";
-import { supabaseConfigured } from "@/lib/supabase/admin";
+import { schemaStatus } from "@/lib/data/setup";
+import { dbConfigured } from "@/lib/db";
+import { storageConfigured } from "@/lib/storage";
 import { formatDate } from "@/lib/format";
 import { ConfirmButton } from "@/components/confirm-button";
-import { adminCikisAction, deleteUserAction } from "./actions";
+import { adminCikisAction, deleteUserAction, runSchemaAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Yönetici" };
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ hata?: string; kuruldu?: string }> }) {
   await requireAdmin();
-  const configured = supabaseConfigured();
-  const users = configured ? await listUsersForAdmin() : [];
+  const sp = await searchParams;
+  const db = dbConfigured();
+  const blob = storageConfigured();
+  const schema = db ? await schemaStatus() : { ready: false, tables: [] };
+  const users = schema.ready ? await listUsersForAdmin() : [];
 
   return (
     <main className="mx-auto min-h-dvh max-w-lg p-4">
@@ -23,10 +28,30 @@ export default async function AdminPage() {
         </form>
       </header>
 
+      {sp.kuruldu && <p className="card mb-4 border-accent/40 text-sm">Veritabanı tabloları kuruldu.</p>}
+      {sp.hata && <p className="card mb-4 text-sm text-danger">Hata: {sp.hata}</p>}
+
+      <section className="card mb-4">
+        <h2 className="mb-2 font-semibold">Durum</h2>
+        <ul className="flex flex-col gap-1 text-sm">
+          <li>{db ? "✅" : "❌"} Veritabanı bağlantısı (DATABASE_URL)</li>
+          <li>{blob ? "✅" : "❌"} Fotoğraf deposu (BLOB_READ_WRITE_TOKEN)</li>
+          <li>{process.env.ANTHROPIC_API_KEY ? "✅" : "❌"} AI etiketleme (ANTHROPIC_API_KEY)</li>
+          <li>{process.env.INVITE_KEY ? "✅" : "❌"} Davet anahtarı (INVITE_KEY)</li>
+          <li>{schema.ready ? "✅" : "❌"} Tablolar {schema.tables.length ? `(${schema.tables.join(", ")})` : ""}</li>
+        </ul>
+        {db && !schema.ready && (
+          <form action={runSchemaAction} className="mt-3">
+            <button className="btn-primary w-full">Veritabanını kur</button>
+          </form>
+        )}
+      </section>
+
       <section className="card">
         <h2 className="mb-3 font-semibold">Kişiler ({users.length})</h2>
-        {!configured && <p className="text-sm text-danger">Supabase env değişkenleri tanımlı değil.</p>}
-        {configured && users.length === 0 && <p className="text-sm text-muted">Henüz kimse girmedi. Davet bağlantısı: /?davet=&lt;INVITE_KEY&gt;</p>}
+        {schema.ready && users.length === 0 && (
+          <p className="text-sm text-muted">Henüz kimse girmedi. Davet bağlantısı: /?davet=&lt;INVITE_KEY&gt;</p>
+        )}
         <ul className="divide-y divide-border">
           {users.map((u) => (
             <li key={u.id} className="flex items-center gap-3 py-3">

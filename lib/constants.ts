@@ -99,10 +99,27 @@ export const OCCASION_LABELS: Record<Occasion, string> = {
 export const STATUSES = ["aktif", "arsiv", "wishlist"] as const;
 export type Status = (typeof STATUSES)[number];
 
-export const DEFAULT_WARDROBES: { name: string; icon: string }[] = [
-  { name: "Gardrop", icon: "👕" },
-  { name: "Ayakkabılık", icon: "👟" },
-  { name: "Çekmece", icon: "🧦" },
+// Gardrop renkleri: chip ve kart vurgusu. Açık/koyu temada okunur tonlar.
+export const WARDROBE_COLORS = ["tas", "yosun", "okyanus", "kum", "kiremit", "lavanta", "gece", "zeytin"] as const;
+export type WardrobeColor = (typeof WARDROBE_COLORS)[number];
+export const WARDROBE_COLOR_HEX: Record<WardrobeColor, string> = {
+  tas: "#8a8f98",
+  yosun: "#3f8f6b",
+  okyanus: "#2f7fb8",
+  kum: "#c9a56a",
+  kiremit: "#c2553f",
+  lavanta: "#8b6fc4",
+  gece: "#2d3550",
+  zeytin: "#7c8a3a",
+};
+export const WARDROBE_COLOR_LABELS: Record<WardrobeColor, string> = {
+  tas: "Taş", yosun: "Yosun", okyanus: "Okyanus", kum: "Kum", kiremit: "Kiremit", lavanta: "Lavanta", gece: "Gece", zeytin: "Zeytin",
+};
+
+export const DEFAULT_WARDROBES: { name: string; color: WardrobeColor }[] = [
+  { name: "Gardrop", color: "yosun" },
+  { name: "Ayakkabılık", color: "kum" },
+  { name: "Çekmece", color: "okyanus" },
 ];
 
 /** Bugünün tarihine göre mevsim (kuzey yarımküre). */

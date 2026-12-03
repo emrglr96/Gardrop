@@ -1,7 +1,6 @@
--- Gardrop — Supabase şeması
--- Supabase Dashboard → SQL Editor'da bir kez çalıştır.
--- İstemci Supabase'e doğrudan erişmez; tüm okuma/yazma Next.js sunucusu üzerinden
--- service_role anahtarıyla yapılır. Bu yüzden RLS açık, anon/authenticated rollerine izin yok.
+-- Gardrop — Neon Postgres şeması. Idempotent: tekrar çalıştırmak güvenlidir.
+-- Uygulama içinden /admin → "Veritabanını kur" ile ya da Neon SQL Editor'da çalıştırılır.
+-- Veritabanına sadece Next.js sunucusu bağlanır (DATABASE_URL); istemci hiç dokunmaz.
 
 create extension if not exists pgcrypto;
 
@@ -19,10 +18,12 @@ create table if not exists wardrobes (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references users on delete cascade,
   name text not null,
-  icon text,                                -- emoji
+  icon text,                                -- kısa simge/emoji (opsiyonel)
+  color text not null default 'tas',        -- WARDROBE_COLORS (lib/constants.ts)
   sort_order int not null default 0,
   created_at timestamptz default now()
 );
+alter table wardrobes add column if not exists color text not null default 'tas';
 create index if not exists wardrobes_user_idx on wardrobes(user_id, sort_order);
 
 create table if not exists items (
@@ -41,8 +42,8 @@ create table if not exists items (
   brand text,
   price numeric,
   bought_on date,
-  photo_path text not null,
-  thumb_path text not null,
+  photo_path text not null,                 -- Blob yolu: items/<user_id>/<id>.webp
+  thumb_path text not null,                 -- Blob yolu: items/<user_id>/<id>_t.webp
   status text not null default 'aktif',     -- aktif | arsiv | wishlist
   -- ileride avatar / sanal giydirme için ayrılmış alan (arayüzde kullanılmıyor)
   avatar_meta jsonb,
@@ -75,26 +76,8 @@ create table if not exists wears (
   occasion text,                            -- ofis | gunluk | spor | disari | ozel
   rating int check (rating between 1 and 5),
   note text,
-  photo_path text,                          -- fit check fotoğrafı (fits bucket), opsiyonel
+  photo_path text,                          -- fit check fotoğrafı: fits/<user_id>/<id>.webp, opsiyonel
   thumb_path text,
   created_at timestamptz default now()
 );
 create index if not exists wears_user_date_idx on wears(user_id, worn_on desc);
-
--- RLS: açık, politika yok → anon/authenticated hiçbir satırı göremez. service_role RLS'i atlar.
-alter table users enable row level security;
-alter table wardrobes enable row level security;
-alter table items enable row level security;
-alter table outfits enable row level security;
-alter table outfit_items enable row level security;
-alter table wears enable row level security;
-
-revoke all on all tables in schema public from anon, authenticated;
-revoke all on all sequences in schema public from anon, authenticated;
-
--- Storage: iki private bucket. Dosya yolları "<user_id>/<dosya>" biçiminde.
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values
-  ('items', 'items', false, 10485760, array['image/webp','image/jpeg','image/png']),
-  ('fits',  'fits',  false, 10485760, array['image/webp','image/jpeg','image/png'])
-on conflict (id) do update set public = false;

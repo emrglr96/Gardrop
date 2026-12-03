@@ -10,7 +10,7 @@ import {
   isInviteCookie,
   isInviteKey,
 } from "@/lib/auth-shared";
-import { supabaseConfigured } from "@/lib/supabase/admin";
+import { dbConfigured } from "@/lib/db";
 
 export type GirisState = { error?: string };
 
@@ -18,7 +18,7 @@ export async function girisAction(_prev: GirisState, form: FormData): Promise<Gi
   const name = String(form.get("name") ?? "").trim().slice(0, 40);
   const invite = String(form.get("invite") ?? "").trim();
   if (name.length < 2) return { error: "Adını yaz (en az 2 harf)." };
-  if (!supabaseConfigured()) return { error: "Sunucu henüz Supabase'e bağlı değil (.env eksik)." };
+  if (!dbConfigured()) return { error: "Sunucu henüz veritabanına bağlı değil (DATABASE_URL eksik)." };
 
   const store = await cookies();
   const inviteOk = (await isInviteCookie(store.get(INVITE_COOKIE)?.value)) || (invite && isInviteKey(invite));

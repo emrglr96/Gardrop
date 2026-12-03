@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <>
       <PageHeader title="Özet" />
-      <EmptyState icon="📊" title="Yakında" text='Özet ekranı 6. aşamada.' />
+      <EmptyState icon="chart" title="Yakında" text='Özet ekranı 6. aşamada.' />
     </>
   );
 }

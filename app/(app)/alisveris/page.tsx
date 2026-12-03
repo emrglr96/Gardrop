@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <>
       <PageHeader title="Alışveriş" />
-      <EmptyState icon="🛍️" title="Yakında" text='"Ne alırsam ne açılır" hesabı 5. aşamada.' />
+      <EmptyState icon="bag" title="Yakında" text='"Ne alırsam ne açılır" hesabı 5. aşamada.' />
     </>
   );
 }

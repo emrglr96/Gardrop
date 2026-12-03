@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <>
       <PageHeader title="Günlük" />
-      <EmptyState icon="📅" title="Yakında" text='Fit check günlüğü 4. aşamada.' />
+      <EmptyState icon="calendar" title="Yakında" text='Fit check günlüğü 4. aşamada.' />
     </>
   );
 }
