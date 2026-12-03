@@ -1,4 +1,4 @@
-import type { Color, Gender, Pattern, Season, Slot, Status, Occasion, WardrobeColor } from "./constants";
+import type { Color, Gender, Pattern, Season, Slot, Status, Occasion, WardrobeColor, WardrobeKind } from "./constants";
 
 export interface User {
   id: string;
@@ -12,10 +12,12 @@ export interface Wardrobe {
   id: string;
   user_id: string;
   name: string;
-  icon: string | null;
+  icon: string | null;                 // DB'de tür bu sütunda tutulur; uygulama `kind` olarak okur
+  kind: WardrobeKind;
   color: WardrobeColor;
   sort_order: number;
   created_at: string;
+  item_count?: number;
 }
 
 export interface Item {

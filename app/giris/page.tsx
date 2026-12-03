@@ -1,7 +1,9 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { INVITE_COOKIE, isInviteCookie } from "@/lib/auth-shared";
+import { INVITE_CODE_COOKIE, INVITE_COOKIE, isInviteCookie } from "@/lib/auth-shared";
+import { findUsableInvite } from "@/lib/data/invites";
+import { dbConfigured } from "@/lib/db";
 import { GirisForm } from "./giris-form";
 import { IconHanger } from "@/components/icons";
 
@@ -12,7 +14,14 @@ export default async function GirisPage() {
   const user = await getCurrentUser();
   if (user) redirect("/");
   const store = await cookies();
-  const hasInvite = await isInviteCookie(store.get(INVITE_COOKIE)?.value);
+  let hasInvite = await isInviteCookie(store.get(INVITE_COOKIE)?.value);
+  if (!hasInvite && dbConfigured()) {
+    try {
+      hasInvite = Boolean(await findUsableInvite(store.get(INVITE_CODE_COOKIE)?.value));
+    } catch {
+      hasInvite = false;
+    }
+  }
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-6 py-10">

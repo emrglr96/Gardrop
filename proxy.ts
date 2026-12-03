@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
   ADMIN_COOKIE,
+  INVITE_CODE_COOKIE,
+  INVITE_CODE_RE,
   INVITE_COOKIE,
   INVITE_COOKIE_SECONDS,
   LONG_COOKIE_SECONDS,
@@ -42,6 +44,9 @@ export async function proxy(request: NextRequest) {
     if (davet && isInviteKey(davet)) {
       const v = await inviteCookieValue();
       if (v) res.cookies.set(INVITE_COOKIE, v, { ...cookieBase, maxAge: INVITE_COOKIE_SECONDS });
+    } else if (davet && INVITE_CODE_RE.test(davet)) {
+      // Yöneticinin ürettiği davet kodu; geçerliliği giriş sayfasında veritabanından kontrol edilir.
+      res.cookies.set(INVITE_CODE_COOKIE, davet, { ...cookieBase, maxAge: INVITE_COOKIE_SECONDS });
     }
     if (u && /^[A-Za-z0-9_-]{20,64}$/.test(u)) {
       res.cookies.set(USER_COOKIE, u, { ...cookieBase, maxAge: LONG_COOKIE_SECONDS });

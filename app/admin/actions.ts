@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { ADMIN_COOKIE, LONG_COOKIE_SECONDS, adminCookieValue, cookieBase, isAppKey } from "@/lib/auth-shared";
 import { deleteUserCompletely } from "@/lib/data/users";
 import { runSchema } from "@/lib/data/setup";
+import { createInvite, deleteInvite } from "@/lib/data/invites";
 
 export async function adminGirisAction(form: FormData) {
   const key = String(form.get("key") ?? "");
@@ -35,4 +36,20 @@ export async function runSchemaAction() {
   revalidatePath("/admin");
   if (!r.ok) redirect(`/admin?hata=${encodeURIComponent(r.error)}`);
   redirect("/admin?kuruldu=1");
+}
+
+export async function createInviteAction(form: FormData) {
+  await requireAdmin();
+  const label = String(form.get("label") ?? "").trim().slice(0, 40);
+  const maxUses = Math.max(0, Math.min(1000, Number(form.get("max_uses") ?? 1) || 0));
+  await createInvite(label, maxUses);
+  revalidatePath("/admin");
+}
+
+export async function deleteInviteAction(form: FormData) {
+  await requireAdmin();
+  const code = String(form.get("code") ?? "");
+  if (!code) return;
+  await deleteInvite(code);
+  revalidatePath("/admin");
 }

@@ -4,6 +4,8 @@ import { hmacHex, safeEqual } from "./crypto";
 export const USER_COOKIE = "gardrop_u"; // kişisel anahtar
 export const ADMIN_COOKIE = "gardrop_admin"; // HMAC(APP_KEY, "admin")
 export const INVITE_COOKIE = "gardrop_davet"; // HMAC(INVITE_KEY, "davet"), kısa ömürlü
+export const INVITE_CODE_COOKIE = "gardrop_davet_kod"; // yöneticinin ürettiği davet kodu (ham), kısa ömürlü
+export const INVITE_CODE_RE = /^[A-Za-z0-9]{6,32}$/;
 
 export const LONG_COOKIE_SECONDS = 60 * 60 * 24 * 400; // ~13 ay (tarayıcı üst sınırı)
 export const INVITE_COOKIE_SECONDS = 60 * 60 * 24; // 1 gün

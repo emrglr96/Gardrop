@@ -17,8 +17,8 @@ export function GirisForm({ hasInvite }: { hasInvite: boolean }) {
       </div>
       {!hasInvite && (
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">Davet anahtarı</span>
-          <input name="invite" className="input" placeholder="Sana verilen anahtar" autoComplete="off" required />
+          <span className="text-sm font-medium">Davet kodu</span>
+          <input name="invite" className="input" placeholder="Sana verilen kod" autoComplete="off" required />
         </label>
       )}
       {state.error && <p className="text-sm text-danger">{state.error}</p>}

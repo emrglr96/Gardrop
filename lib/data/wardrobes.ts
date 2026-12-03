@@ -1,29 +1,53 @@
 import "server-only";
 import { sql } from "@/lib/db";
-import { WARDROBE_COLORS, type WardrobeColor } from "@/lib/constants";
+import {
+  WARDROBE_COLORS,
+  WARDROBE_KINDS,
+  guessWardrobeKind,
+  type WardrobeColor,
+  type WardrobeKind,
+} from "@/lib/constants";
 import type { Wardrobe } from "@/lib/types";
 
 export function normalizeWardrobeColor(c: unknown): WardrobeColor {
   return (WARDROBE_COLORS as readonly string[]).includes(String(c)) ? (c as WardrobeColor) : "tas";
 }
 
+export function normalizeWardrobeKind(k: unknown, name: string): WardrobeKind {
+  return (WARDROBE_KINDS as readonly string[]).includes(String(k)) ? (k as WardrobeKind) : guessWardrobeKind(name);
+}
+
+function hydrate(row: Record<string, unknown>): Wardrobe {
+  const w = row as unknown as Wardrobe;
+  return { ...w, kind: normalizeWardrobeKind(w.icon, w.name) };
+}
+
 export async function listWardrobes(userId: string): Promise<Wardrobe[]> {
   const rows = await sql()`
-    select * from wardrobes where user_id = ${userId} order by sort_order, created_at`;
-  return rows as Wardrobe[];
+    select w.*, (select count(*)::int from items i where i.wardrobe_id = w.id and i.status <> 'arsiv') as item_count
+    from wardrobes w where w.user_id = ${userId} order by w.sort_order, w.created_at`;
+  return (rows as Record<string, unknown>[]).map(hydrate);
 }
 
-export async function createWardrobe(userId: string, name: string, color: WardrobeColor): Promise<Wardrobe> {
+export async function getWardrobe(userId: string, id: string): Promise<Wardrobe | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const rows = await sql()`
-    insert into wardrobes (user_id, name, color, sort_order)
-    values (${userId}, ${name}, ${color},
+    select w.*, (select count(*)::int from items i where i.wardrobe_id = w.id and i.status <> 'arsiv') as item_count
+    from wardrobes w where w.id = ${id} and w.user_id = ${userId} limit 1`;
+  return rows[0] ? hydrate(rows[0] as Record<string, unknown>) : null;
+}
+
+export async function createWardrobe(userId: string, name: string, color: WardrobeColor, kind: WardrobeKind): Promise<Wardrobe> {
+  const rows = await sql()`
+    insert into wardrobes (user_id, name, color, icon, sort_order)
+    values (${userId}, ${name}, ${color}, ${kind},
       (select coalesce(max(sort_order), -1) + 1 from wardrobes where user_id = ${userId}))
     returning *`;
-  return rows[0] as Wardrobe;
+  return hydrate(rows[0] as Record<string, unknown>);
 }
 
-export async function updateWardrobe(userId: string, id: string, name: string, color: WardrobeColor) {
-  await sql()`update wardrobes set name = ${name}, color = ${color} where id = ${id} and user_id = ${userId}`;
+export async function updateWardrobe(userId: string, id: string, name: string, color: WardrobeColor, kind: WardrobeKind) {
+  await sql()`update wardrobes set name = ${name}, color = ${color}, icon = ${kind} where id = ${id} and user_id = ${userId}`;
 }
 
 /** Boş olmayan gardrop silinmez (items.wardrobe_id restrict). */

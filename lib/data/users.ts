@@ -18,18 +18,19 @@ export function normalizeGender(g: unknown): Gender {
   return (GENDERS as readonly string[]).includes(String(g)) ? (g as Gender) : "erkek";
 }
 
-export async function createUser(name: string, gender: Gender): Promise<{ user: User; key: string }> {
+export async function createUser(name: string, gender: Gender, inviteCode: string | null = null): Promise<{ user: User; key: string }> {
   const key = randomKey();
   const key_hash = await sha256Hex(key);
   const q = sql();
   const rows = await q`
-    insert into users (name, key_hash, gender, last_seen_at) values (${name}, ${key_hash}, ${gender}, now())
+    insert into users (name, key_hash, gender, invite_code, last_seen_at)
+    values (${name}, ${key_hash}, ${gender}, ${inviteCode}, now())
     returning id, name, gender, created_at, last_seen_at`;
   const user = rows[0] as User;
   const defaults = DEFAULT_WARDROBES[gender];
   for (let i = 0; i < defaults.length; i++) {
     const w = defaults[i];
-    await q`insert into wardrobes (user_id, name, color, sort_order) values (${user.id}, ${w.name}, ${w.color}, ${i})`;
+    await q`insert into wardrobes (user_id, name, color, icon, sort_order) values (${user.id}, ${w.name}, ${w.color}, ${w.kind}, ${i})`;
   }
   return { user, key };
 }
@@ -52,13 +53,15 @@ export async function rotateUserKey(userId: string): Promise<string> {
 export interface AdminUserRow extends User {
   item_count: number;
   wear_count: number;
+  invite_label: string | null;
 }
 
 export async function listUsersForAdmin(): Promise<AdminUserRow[]> {
   const rows = await sql()`
     select u.id, u.name, u.gender, u.created_at, u.last_seen_at,
       (select count(*)::int from items i where i.user_id = u.id) as item_count,
-      (select count(*)::int from wears w where w.user_id = u.id) as wear_count
+      (select count(*)::int from wears w where w.user_id = u.id) as wear_count,
+      (select coalesce(nullif(i.label, ''), i.code) from invites i where i.code = u.invite_code) as invite_label
     from users u order by u.created_at`;
   return rows as AdminUserRow[];
 }

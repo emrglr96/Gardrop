@@ -14,7 +14,7 @@ import { CopyButton } from "@/components/copy-button";
 import { ConfirmButton } from "@/components/confirm-button";
 import { ColorPicker } from "@/components/color-picker";
 import { IconCheck, IconTrash } from "@/components/icons";
-import { WARDROBE_COLOR_HEX } from "@/lib/constants";
+import { WARDROBE_COLOR_HEX, WARDROBE_KINDS, WARDROBE_KIND_LABELS } from "@/lib/constants";
 import { GenderPicker } from "@/components/gender-picker";
 
 export const metadata = { title: "Ayarlar" };
@@ -69,6 +69,15 @@ export default async function AyarlarPage({ searchParams }: { searchParams: Prom
                       <IconTrash size={20} />
                     </ConfirmButton>
                   </div>
+                  <div className="flex items-center gap-3">
+                    <select name="kind" defaultValue={w.kind} className="input bg-surface" aria-label="Görünüm">
+                      {WARDROBE_KINDS.map((k) => (
+                        <option key={k} value={k}>
+                          Görünüm: {WARDROBE_KIND_LABELS[k]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                   <ColorPicker name="color" value={w.color} idPrefix={w.id} />
                 </form>
               </li>
@@ -79,6 +88,14 @@ export default async function AyarlarPage({ searchParams }: { searchParams: Prom
               <input name="name" placeholder="Yeni gardrop (örn. Ayakkabılık)" className="input" maxLength={40} required />
               <button className="btn-primary shrink-0 px-4">Ekle</button>
             </div>
+            <select name="kind" defaultValue="" className="input" aria-label="Görünüm">
+              <option value="">Görünüm: ada göre otomatik</option>
+              {WARDROBE_KINDS.map((k) => (
+                <option key={k} value={k}>
+                  Görünüm: {WARDROBE_KIND_LABELS[k]}
+                </option>
+              ))}
+            </select>
             <ColorPicker name="color" value="tas" idPrefix="yeni" />
           </form>
         </section>

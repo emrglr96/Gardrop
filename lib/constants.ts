@@ -120,18 +120,41 @@ export const GENDERS = ["kadin", "erkek"] as const;
 export type Gender = (typeof GENDERS)[number];
 export const GENDER_LABELS: Record<Gender, string> = { kadin: "Kadın", erkek: "Erkek" };
 
-export const DEFAULT_WARDROBES: Record<Gender, { name: string; color: WardrobeColor }[]> = {
+/** Gardrop türü: kartta ve gardrop sayfasında gösterilen gerçek fotoğrafı belirler (public/wardrobes/<tür>.webp). */
+export const WARDROBE_KINDS = ["dolap", "ayakkabilik", "cekmece", "aksesuar", "canta"] as const;
+export type WardrobeKind = (typeof WARDROBE_KINDS)[number];
+export const WARDROBE_KIND_LABELS: Record<WardrobeKind, string> = {
+  dolap: "Dolap",
+  ayakkabilik: "Ayakkabılık",
+  cekmece: "Çekmece",
+  aksesuar: "Aksesuar",
+  canta: "Çanta",
+};
+export function wardrobeKindImage(kind: WardrobeKind): string {
+  return `/wardrobes/${kind}.webp`;
+}
+/** Ad yazılınca türü tahmin eder (kullanıcı sonradan değiştirebilir). */
+export function guessWardrobeKind(name: string): WardrobeKind {
+  const n = name.toLocaleLowerCase("tr");
+  if (/ayakkab|bot|terlik|spor ayakk/.test(n)) return "ayakkabilik";
+  if (/çanta|canta|valiz/.test(n)) return "canta";
+  if (/kravat|aksesuar|takı|taki|saat|kemer|şapka|sapka|gözlük|gozluk|atkı|atki|eşarp|esarp/.test(n)) return "aksesuar";
+  if (/çekmece|cekmece|iç çamaşır|ic camasir|çorap|corap|pijama|ev giyim|mayo|bikini/.test(n)) return "cekmece";
+  return "dolap";
+}
+
+export const DEFAULT_WARDROBES: Record<Gender, { name: string; color: WardrobeColor; kind: WardrobeKind }[]> = {
   kadin: [
-    { name: "Gardrop", color: "lavanta" },
-    { name: "Ayakkabılık", color: "kum" },
-    { name: "İç çamaşırı çekmecesi", color: "kiremit" },
-    { name: "Çanta ve aksesuar", color: "okyanus" },
+    { name: "Gardrop", color: "lavanta", kind: "dolap" },
+    { name: "Ayakkabılık", color: "kum", kind: "ayakkabilik" },
+    { name: "İç çamaşırı çekmecesi", color: "kiremit", kind: "cekmece" },
+    { name: "Çanta ve aksesuar", color: "okyanus", kind: "canta" },
   ],
   erkek: [
-    { name: "Gardrop", color: "okyanus" },
-    { name: "Ayakkabılık", color: "kum" },
-    { name: "İç çamaşırı ve çorap çekmecesi", color: "tas" },
-    { name: "Kravat ve aksesuar çekmecesi", color: "gece" },
+    { name: "Gardrop", color: "okyanus", kind: "dolap" },
+    { name: "Ayakkabılık", color: "kum", kind: "ayakkabilik" },
+    { name: "İç çamaşırı ve çorap çekmecesi", color: "tas", kind: "cekmece" },
+    { name: "Kravat ve aksesuar çekmecesi", color: "gece", kind: "aksesuar" },
   ],
 };
 

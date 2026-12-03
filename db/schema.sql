@@ -15,6 +15,17 @@ create table if not exists users (
 );
 
 alter table users add column if not exists gender text not null default 'erkek';
+alter table users add column if not exists invite_code text;   -- hangi davetle geldi (opsiyonel)
+
+-- Davetler: yönetici /admin'den üretir, bağlantıyı kişiye verir. Kod bitince/kota dolunca geçersiz.
+create table if not exists invites (
+  code text primary key,                    -- URL-güvenli kısa kod
+  label text not null default '',           -- "Ayşe için", "Aile"...
+  max_uses int not null default 1,          -- 0 = sınırsız
+  used_count int not null default 0,
+  created_at timestamptz default now(),
+  last_used_at timestamptz
+);
 
 -- Bir kişinin gardropları: "Gardrop", "Ayakkabılık", "Çekmece"...
 create table if not exists wardrobes (
