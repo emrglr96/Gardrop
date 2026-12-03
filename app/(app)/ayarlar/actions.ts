@@ -3,7 +3,7 @@ import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { createWardrobe, deleteWardrobe, normalizeWardrobeColor, updateWardrobe } from "@/lib/data/wardrobes";
-import { renameUser, rotateUserKey } from "@/lib/data/users";
+import { normalizeGender, rotateUserKey, updateUserProfile } from "@/lib/data/users";
 import { LONG_COOKIE_SECONDS, USER_COOKIE, cookieBase } from "@/lib/auth-shared";
 
 export async function addWardrobeAction(form: FormData) {
@@ -36,11 +36,12 @@ export async function deleteWardrobeAction(form: FormData): Promise<void> {
   revalidatePath("/");
 }
 
-export async function renameUserAction(form: FormData) {
+export async function updateProfileAction(form: FormData) {
   const user = await requireUser();
   const name = String(form.get("name") ?? "").trim().slice(0, 40);
+  const gender = normalizeGender(form.get("gender") ?? user.gender);
   if (name.length < 2) return;
-  await renameUser(user.id, name);
+  await updateUserProfile(user.id, name, gender);
   revalidatePath("/", "layout");
 }
 

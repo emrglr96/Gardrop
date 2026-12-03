@@ -28,7 +28,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </form>
       </header>
 
-      {sp.kuruldu && <p className="card mb-4 border-accent/40 text-sm">Veritabanı tabloları kuruldu.</p>}
+      {sp.kuruldu && <p className="card mb-4 border-accent/40 text-sm">Veritabanı şeması güncel.</p>}
       {sp.hata && <p className="card mb-4 text-sm text-danger">Hata: {sp.hata}</p>}
 
       <section className="card mb-4">
@@ -40,9 +40,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <li>{process.env.INVITE_KEY ? "✅" : "❌"} Davet anahtarı (INVITE_KEY)</li>
           <li>{schema.ready ? "✅" : "❌"} Tablolar {schema.tables.length ? `(${schema.tables.join(", ")})` : ""}</li>
         </ul>
-        {db && !schema.ready && (
+        {db && (
           <form action={runSchemaAction} className="mt-3">
-            <button className="btn-primary w-full">Veritabanını kur</button>
+            <button className={schema.ready ? "btn-secondary w-full" : "btn-primary w-full"}>
+              {schema.ready ? "Veritabanını güncelle" : "Veritabanını kur"}
+            </button>
           </form>
         )}
       </section>

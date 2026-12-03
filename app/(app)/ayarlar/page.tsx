@@ -6,7 +6,7 @@ import {
   addWardrobeAction,
   deleteWardrobeAction,
   personalLink,
-  renameUserAction,
+  updateProfileAction,
   updateWardrobeAction,
   rotateKeyAction,
 } from "./actions";
@@ -15,6 +15,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { ColorPicker } from "@/components/color-picker";
 import { IconCheck, IconTrash } from "@/components/icons";
 import { WARDROBE_COLOR_HEX } from "@/lib/constants";
+import { GenderPicker } from "@/components/gender-picker";
 
 export const metadata = { title: "Ayarlar" };
 
@@ -30,17 +31,18 @@ export default async function AyarlarPage({ searchParams }: { searchParams: Prom
           <div className="card border-accent/40 bg-accent/5">
             <p className="font-medium">Hoş geldin, {user.name}</p>
             <p className="mt-1 text-sm text-muted">
-              Gardrobun hazır. Aşağıdaki kişisel bağlantını kaydet: başka bir cihazda açınca doğrudan giriş yapar.
-              Şifren yok; bu bağlantı senin anahtarın, kimseyle paylaşma.
+              Gardrobun hazır. Gardrop sekmesinden ilk parçanı ekleyebilirsin. Aşağıdaki kişisel bağlantı, uygulamayı başka bir
+              cihazda açmak için.
             </p>
           </div>
         )}
 
         <section className="card">
-          <h2 className="mb-3 font-semibold">Adın</h2>
-          <form action={renameUserAction} className="flex gap-2">
-            <input name="name" defaultValue={user.name} className="input" minLength={2} maxLength={40} required />
-            <button className="btn-secondary shrink-0">Kaydet</button>
+          <h2 className="mb-3 font-semibold">Profil</h2>
+          <form action={updateProfileAction} className="flex flex-col gap-3">
+            <input name="name" defaultValue={user.name} className="input" minLength={2} maxLength={40} required aria-label="Adın" />
+            <GenderPicker value={user.gender} />
+            <button className="btn-secondary">Kaydet</button>
           </form>
         </section>
 
@@ -83,17 +85,14 @@ export default async function AyarlarPage({ searchParams }: { searchParams: Prom
 
         <section className="card">
           <h2 className="mb-1 font-semibold">Kişisel bağlantı</h2>
-          <p className="mb-3 text-sm text-muted">
-            Başka bir telefon veya bilgisayarda bu bağlantıyı aç; şifre istemez. Bağlantıyı ele geçiren herkes gardrobunu görür,
-            o yüzden paylaşma. Şüphelenirsen yenile: eski bağlantı anında geçersiz olur.
-          </p>
+          <p className="mb-3 text-sm text-muted">Başka bir telefon veya bilgisayarda bu bağlantıyı aç; doğrudan girer.</p>
           {link ? (
             <>
               <code className="block break-all rounded-2xl bg-surface-2 p-3 text-xs">{link}</code>
               <div className="mt-3 flex gap-2">
                 <CopyButton text={link} className="btn-secondary flex-1">Kopyala</CopyButton>
                 <form action={rotateKeyAction} className="flex-1">
-                  <ConfirmButton message="Kişisel bağlantı yenilensin mi? Diğer cihazlarda tekrar giriş gerekir." className="btn-secondary w-full">
+                  <ConfirmButton message="Kişisel bağlantı yenilensin mi? Eski bağlantı artık çalışmaz." className="btn-secondary w-full">
                     Yenile
                   </ConfirmButton>
                 </form>
@@ -113,7 +112,7 @@ export default async function AyarlarPage({ searchParams }: { searchParams: Prom
         </section>
 
         <form action={cikisAction}>
-          <ConfirmButton message="Bu cihazdan çıkılsın mı? Tekrar girmek için kişisel bağlantın gerekir." className="btn-secondary w-full">
+          <ConfirmButton message="Bu cihazdan çıkılsın mı?" className="btn-secondary w-full">
             Bu cihazdan çık
           </ConfirmButton>
         </form>

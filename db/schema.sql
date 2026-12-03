@@ -9,9 +9,12 @@ create table if not exists users (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   key_hash text unique not null,            -- sha256(kişisel anahtar)
+  gender text not null default 'erkek',     -- kadin | erkek (tema ve varsayılan gardroplar)
   created_at timestamptz default now(),
   last_seen_at timestamptz
 );
+
+alter table users add column if not exists gender text not null default 'erkek';
 
 -- Bir kişinin gardropları: "Gardrop", "Ayakkabılık", "Çekmece"...
 create table if not exists wardrobes (

@@ -12,7 +12,37 @@
   --danger: #b4303a;
 }
 
+/* Cinsiyete göre uygulama tonu */
+[data-theme="erkek"] {
+  --accent: #2b6cb0;
+  --accent-fg: #ffffff;
+  --bg: #f6f8fb;
+  --surface-2: #eaeff5;
+  --border: #dde4ec;
+}
+[data-theme="kadin"] {
+  --accent: #c2457a;
+  --accent-fg: #ffffff;
+  --bg: #fbf6f8;
+  --surface-2: #f4e9ee;
+  --border: #ecdde4;
+}
+
 @media (prefers-color-scheme: dark) {
+  [data-theme="erkek"] {
+    --accent: #63a4e8;
+    --accent-fg: #0b1522;
+    --bg: #111418;
+    --surface-2: #1f252c;
+    --border: #2d343c;
+  }
+  [data-theme="kadin"] {
+    --accent: #e58bb0;
+    --accent-fg: #22101a;
+    --bg: #171214;
+    --surface-2: #2a1f24;
+    --border: #3a2c32;
+  }
   :root {
     --bg: #121211;
     --surface: #1c1b1a;

@@ -21,12 +21,10 @@ export default async function GirisPage() {
           <IconHanger size={40} />
         </div>
         <h1 className="text-3xl font-semibold">Gardrop</h1>
-        <p className="mt-2 text-muted">Adını yaz, kendi gardrobunu kur. Şifre yok.</p>
+        <p className="mt-2 text-muted">Adını yaz, kendi gardrobunu kur.</p>
       </div>
       <GirisForm hasInvite={hasInvite} />
-      <p className="mt-8 text-center text-xs text-muted">
-        Daha önce girdin mi? Ayarlar sayfasındaki kişisel bağlantını bu cihazda aç; otomatik girer.
-      </p>
+      <p className="mt-8 text-center text-xs text-muted">Daha önce girdiysen kişisel bağlantını bu cihazda açman yeter.</p>
     </main>
   );
 }

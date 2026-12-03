@@ -116,11 +116,24 @@ export const WARDROBE_COLOR_LABELS: Record<WardrobeColor, string> = {
   tas: "Taş", yosun: "Yosun", okyanus: "Okyanus", kum: "Kum", kiremit: "Kiremit", lavanta: "Lavanta", gece: "Gece", zeytin: "Zeytin",
 };
 
-export const DEFAULT_WARDROBES: { name: string; color: WardrobeColor }[] = [
-  { name: "Gardrop", color: "yosun" },
-  { name: "Ayakkabılık", color: "kum" },
-  { name: "Çekmece", color: "okyanus" },
-];
+export const GENDERS = ["kadin", "erkek"] as const;
+export type Gender = (typeof GENDERS)[number];
+export const GENDER_LABELS: Record<Gender, string> = { kadin: "Kadın", erkek: "Erkek" };
+
+export const DEFAULT_WARDROBES: Record<Gender, { name: string; color: WardrobeColor }[]> = {
+  kadin: [
+    { name: "Gardrop", color: "lavanta" },
+    { name: "Ayakkabılık", color: "kum" },
+    { name: "İç çamaşırı çekmecesi", color: "kiremit" },
+    { name: "Çanta ve aksesuar", color: "okyanus" },
+  ],
+  erkek: [
+    { name: "Gardrop", color: "okyanus" },
+    { name: "Ayakkabılık", color: "kum" },
+    { name: "İç çamaşırı ve çorap çekmecesi", color: "tas" },
+    { name: "Kravat ve aksesuar çekmecesi", color: "gece" },
+  ],
+};
 
 /** Bugünün tarihine göre mevsim (kuzey yarımküre). */
 export function seasonForDate(d: Date = new Date()): Season {
