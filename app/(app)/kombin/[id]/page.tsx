@@ -65,6 +65,9 @@ export default async function KombinDetayPage({
             </div>
             <button className="btn-primary">Günlüğe yaz</button>
           </form>
+          <Link href={`/gunluk/yeni?kombin=${o.id}`} className="btn-secondary">
+            Fotoğraflı kayıt (fit check)
+          </Link>
           {o.last_worn && <p className="text-xs text-muted">Son giyim {formatDate(o.last_worn)}</p>}
         </section>
 

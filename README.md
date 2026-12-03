@@ -20,7 +20,8 @@ Birden fazla kişi kullanabilir. Şifre yok: herkes adını yazar, kendi gardrop
 | Anahtar | Nerede | Ne yapar |
 |---|---|---|
 | `APP_KEY` | Vercel env | Yönetici. `/?k=<APP_KEY>` ile açınca yönetici çerezi yazılır; `/admin` açılır. |
-| `INVITE_KEY` | Vercel env | Davet. `/?davet=<INVITE_KEY>` ile açan kişi sadece adını yazıp gardrobunu kurar. |
+| `INVITE_KEY` | Vercel env | Ana davet anahtarı. `/?davet=<INVITE_KEY>` ile açan kişi sadece adını yazıp gardrobunu kurar. |
+| Davet kodu | `/admin` → Davetler | Kişi başı bağlantı (`/?davet=<kod>`), kullanım hakkı sayılır; dolunca kapanır. Normal kullanım bu. |
 | Kişisel anahtar | Kişi başına, rastgele | Giriş yapınca cihaza `httpOnly` çerez olarak yazılır. Veritabanında sadece SHA-256 hash'i durur. Ayarlar'daki kişisel bağlantı (`/?u=<anahtar>`) başka cihazda açılınca doğrudan girer. |
 
 Kişi verisi `user_id` ile ayrılır; her sorgu oturumdaki kişinin id'siyle filtrelenir. Blob yolları `<bucket>/<user_id>/<dosya>` biçimindedir ve fotoğraf route'u yalnızca sahibine verir.
@@ -74,11 +75,23 @@ npm test           # vitest (kombin motoru, alışveriş hesabı, sabitler)
 npm run icons      # PWA ikonlarını yeniden üret
 ```
 
+## Ekranlar
+
+| Sekme | Ne yapar |
+|---|---|
+| **Gardrop** | Gardroplar (dolap, ayakkabılık, çekmece…) ve parçalar. Parça ekle: kamera/galeri, cihazda küçültme (1200 px + 300 px), isteğe bağlı arka plan silme (telefonda), AI etiketleme (ad, tür, renk, desen, resmiyet, mevsim). Parça detayı: etiket düzenleme, giyim sayısı, giyim başı maliyet, kombinler, arşiv/sil. |
+| **Kombin** | Ortam (günlük, iş, kafe, akşam yemeği, şık, parti, spor) + mevsim seç → 5 öneri. Kaydet, ad ver, favori, "Bugün giydim". Motor `lib/outfit/engine.ts`; kurallar `RULES` tablosunda. |
+| **Günlük** | Ne giydiğini tarihe göre kaydet: kombin, ortam, puan, not ve fit check fotoğrafı. Ay ay gezilir. Giyim sayıları buradan beslenir. |
+| **Alışveriş** | "Ne alsam?": ortam + mevsim için en çok kombin açacak 5 alım. "Bu parçayı alsam?": tür, renk, resmiyet, kalınlık, fiyat gir → ortam başına açılan kombin ve giyim başı tahmini. Hesap `lib/outfit/shopping.ts`. |
+| **Özet** | Parça/kombin/giyim sayıları, türe ve renge dağılım, en çok giyilenler, giyim başı en pahalılar, hiç ya da 90 gündür giyilmeyenler. |
+
 ## Yol haritası
 
-1. ✅ İskelet, erişim, şema (Neon), fotoğraf deposu (Blob), PWA, gardrop yönetimi, yönetici paneli
-2. Gardrop: parça ekleme (arka plan silme + AI etiket + onay kartı), liste, detay
-3. Kombin motoru + testler, Öner, elle oluştur, kayıtlı kombinler
-4. Günlük: "bugün giydim", fit check fotoğrafı, akış ve takvim
-5. Alışveriş motoru + ekran, atıl parçalar
-6. Özet ekranı, son rötuşlar
+1. ✅ İskelet, erişim, şema (Neon), fotoğraf deposu (Blob), PWA, gardrop yönetimi, yönetici paneli, davetler
+2. ✅ Parça ekleme (arka plan silme + AI etiket), liste/arama, detay, arşiv
+3. ✅ Kombin motoru + testler, ortam/mevsim seçimli öneri, kayıtlı kombinler
+4. ✅ Günlük: fit check fotoğrafı, tarih, ortam, puan, not; aylık görünüm
+5. ✅ Alışveriş hesabı + ekran
+6. ✅ Özet ekranı
+
+Sırada (istek üzerine): gerçek gardrop görünümü (askıda/rafta gruplanmış parçalar), elle kombin oluşturma, avatar (şemada `items.avatar_meta` ayrıldı).

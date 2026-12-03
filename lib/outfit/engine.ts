@@ -133,6 +133,13 @@ function harmony(items: Item[], occ: Occasion, season: Season): { score: number;
   return { score: s, reasons };
 }
 
+/** Bir kombinin parça başı ortalama puanı (alışveriş sayımı ile motor aynı ölçüyü kullanır). */
+export function scoreOutfit(items: Item[], occasion: Occasion, season: Season, recent: Record<string, number> = {}): number {
+  if (items.length === 0) return -Infinity;
+  const sum = items.reduce((a, i) => a + itemScore(i, occasion, season, recent), 0) + harmony(items, occasion, season).score;
+  return sum / items.length;
+}
+
 function topN<T>(arr: T[], n: number, key: (t: T) => number): T[] {
   return [...arr].sort((a, b) => key(b) - key(a)).slice(0, n);
 }
