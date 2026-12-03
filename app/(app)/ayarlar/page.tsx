@@ -9,6 +9,7 @@ import {
   updateProfileAction,
   updateWardrobeAction,
   rotateKeyAction,
+  sendFeedbackAction,
 } from "./actions";
 import { CopyButton } from "@/components/copy-button";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -16,12 +17,14 @@ import { ColorPicker } from "@/components/color-picker";
 import { IconCheck, IconTrash } from "@/components/icons";
 import { WARDROBE_COLOR_HEX, WARDROBE_KINDS, WARDROBE_KIND_LABELS } from "@/lib/constants";
 import { GenderPicker } from "@/components/gender-picker";
+import { FEEDBACK_KINDS, FEEDBACK_KIND_LABELS, FEEDBACK_STATUS_LABELS, listFeedbackForUser } from "@/lib/data/feedback";
+import { formatDate } from "@/lib/format";
 
 export const metadata = { title: "Ayarlar" };
 
-export default async function AyarlarPage({ searchParams }: { searchParams: Promise<{ yeni?: string }> }) {
+export default async function AyarlarPage({ searchParams }: { searchParams: Promise<{ yeni?: string; gb?: string; gb_hata?: string }> }) {
   const user = await requireUser();
-  const [wardrobes, link, sp] = await Promise.all([listWardrobes(user.id), personalLink(), searchParams]);
+  const [wardrobes, link, sp, feedback] = await Promise.all([listWardrobes(user.id), personalLink(), searchParams, listFeedbackForUser(user.id).catch(() => [])]);
 
   return (
     <>
@@ -117,6 +120,37 @@ export default async function AyarlarPage({ searchParams }: { searchParams: Prom
             </>
           ) : (
             <p className="text-sm text-danger">Bağlantı okunamadı.</p>
+          )}
+        </section>
+
+        <section id="geribildirim" className="card">
+          <h2 className="mb-1 font-semibold">İstek ve geri bildirim</h2>
+          <p className="mb-3 text-sm text-muted">Eksik gördüğün, hata aldığın ya da istediğin bir şey varsa yaz; doğrudan yöneticiye ulaşır.</p>
+          {sp.gb && <p className="mb-3 rounded-2xl bg-accent/10 p-3 text-sm">Teşekkürler, iletildi.</p>}
+          {sp.gb_hata && <p className="mb-3 text-sm text-danger">{sp.gb_hata}</p>}
+          <form action={sendFeedbackAction} className="flex flex-col gap-2">
+            <div className="flex gap-2">
+              {FEEDBACK_KINDS.map((k, i) => (
+                <label key={k} className="cursor-pointer">
+                  <input type="radio" name="kind" value={k} defaultChecked={i === 0} className="peer sr-only" />
+                  <span className="chip peer-checked:border-accent peer-checked:bg-accent peer-checked:text-accent-fg">{FEEDBACK_KIND_LABELS[k]}</span>
+                </label>
+              ))}
+            </div>
+            <textarea name="message" className="input min-h-24" maxLength={1000} minLength={3} required placeholder="Örn. Kombin önerisinde çanta da olsun." />
+            <button className="btn-primary">Gönder</button>
+          </form>
+          {feedback.length > 0 && (
+            <ul className="mt-3 divide-y divide-border text-sm">
+              {feedback.map((f) => (
+                <li key={f.id} className="py-2">
+                  <p className="text-xs text-muted">
+                    {FEEDBACK_KIND_LABELS[f.kind]} · {formatDate(f.created_at)} · {FEEDBACK_STATUS_LABELS[f.status]}
+                  </p>
+                  <p className="whitespace-pre-wrap">{f.message}</p>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
 

@@ -95,3 +95,14 @@ create table if not exists wears (
   created_at timestamptz default now()
 );
 create index if not exists wears_user_date_idx on wears(user_id, worn_on desc);
+
+-- Kullanıcı geri bildirimi (istek, hata, öneri). Yönetici panelinde listelenir.
+create table if not exists feedback (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users on delete cascade,
+  kind text not null default 'istek',       -- istek | hata | oneri
+  message text not null,
+  status text not null default 'yeni',      -- yeni | okundu | cozuldu
+  created_at timestamptz default now()
+);
+create index if not exists feedback_user_idx on feedback(user_id, created_at desc);

@@ -6,7 +6,8 @@ import { dbConfigured } from "@/lib/db";
 import { storageConfigured } from "@/lib/storage";
 import { formatDate } from "@/lib/format";
 import { ConfirmButton } from "@/components/confirm-button";
-import { adminCikisAction, createInviteAction, deleteInviteAction, deleteUserAction, runSchemaAction } from "./actions";
+import { adminCikisAction, createInviteAction, deleteFeedbackAction, deleteInviteAction, deleteUserAction, runSchemaAction, setFeedbackStatusAction } from "./actions";
+import { FEEDBACK_KIND_LABELS, FEEDBACK_STATUSES, FEEDBACK_STATUS_LABELS, listFeedbackForAdmin, type Feedback } from "@/lib/data/feedback";
 import { inviteUsable, listInvites, type Invite } from "@/lib/data/invites";
 import { CopyButton } from "@/components/copy-button";
 import { headers } from "next/headers";
@@ -22,10 +23,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const schema = db ? await ensureSchema() : { ready: false, tables: [] as string[] };
   let users: Awaited<ReturnType<typeof listUsersForAdmin>> = [];
   let invites: Invite[] = [];
+  let feedback: Feedback[] = [];
   let listError: string | undefined;
   if (schema.ready) {
     try {
-      [users, invites] = await Promise.all([listUsersForAdmin(), listInvites()]);
+      [users, invites, feedback] = await Promise.all([listUsersForAdmin(), listInvites(), listFeedbackForAdmin()]);
     } catch (e) {
       listError = e instanceof Error ? e.message : String(e);
     }
@@ -118,6 +120,48 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 </li>
               );
             })}
+          </ul>
+        </section>
+      )}
+
+      {schema.ready && (
+        <section id="geribildirim" className="card mb-4">
+          <h2 className="mb-1 font-semibold">
+            İstek ve geri bildirim ({feedback.length})
+            {feedback.some((f) => f.status === "yeni") && (
+              <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs text-accent-fg">{feedback.filter((f) => f.status === "yeni").length} yeni</span>
+            )}
+          </h2>
+          <p className="mb-3 text-sm text-muted">Kişiler Ayarlar → İstek ve geri bildirim bölümünden yazar. Durumu değiştirince kişi kendi listesinde görür.</p>
+          {feedback.length === 0 && <p className="text-sm text-muted">Henüz geri bildirim yok.</p>}
+          <ul className="divide-y divide-border">
+            {feedback.map((f) => (
+              <li key={f.id} className={`py-3 ${f.status === "yeni" ? "" : "opacity-80"}`}>
+                <p className="text-xs text-muted">
+                  <b className="text-fg">{f.user_name}</b> · {FEEDBACK_KIND_LABELS[f.kind]} · {formatDate(f.created_at)} · {FEEDBACK_STATUS_LABELS[f.status]}
+                </p>
+                <p className="mt-1 whitespace-pre-wrap text-sm">{f.message}</p>
+                <div className="mt-2 flex gap-2">
+                  <form action={setFeedbackStatusAction} className="flex flex-1 gap-2">
+                    <input type="hidden" name="id" value={f.id} />
+                    <select name="status" defaultValue={f.status} className="input flex-1 py-2 text-sm" aria-label="Durum">
+                      {FEEDBACK_STATUSES.map((st) => (
+                        <option key={st} value={st}>
+                          {FEEDBACK_STATUS_LABELS[st]}
+                        </option>
+                      ))}
+                    </select>
+                    <button className="btn-secondary px-3 py-2 text-sm">Güncelle</button>
+                  </form>
+                  <form action={deleteFeedbackAction}>
+                    <input type="hidden" name="id" value={f.id} />
+                    <ConfirmButton message="Bu geri bildirim silinsin mi?" className="btn-danger px-3 py-2 text-sm">
+                      Sil
+                    </ConfirmButton>
+                  </form>
+                </div>
+              </li>
+            ))}
           </ul>
         </section>
       )}

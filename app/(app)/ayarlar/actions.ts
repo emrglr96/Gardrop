@@ -5,6 +5,8 @@ import { requireUser } from "@/lib/auth";
 import { createWardrobe, deleteWardrobe, normalizeWardrobeColor, normalizeWardrobeKind, updateWardrobe } from "@/lib/data/wardrobes";
 import { normalizeGender, rotateUserKey, updateUserProfile } from "@/lib/data/users";
 import { LONG_COOKIE_SECONDS, USER_COOKIE, cookieBase } from "@/lib/auth-shared";
+import { createFeedback } from "@/lib/data/feedback";
+import { redirect } from "next/navigation";
 
 export async function addWardrobeAction(form: FormData) {
   const user = await requireUser();
@@ -65,4 +67,15 @@ export async function personalLink(): Promise<string | null> {
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   return `${proto}://${host}/?u=${key}`;
+}
+
+export async function sendFeedbackAction(form: FormData) {
+  const user = await requireUser();
+  try {
+    await createFeedback(user.id, String(form.get("kind") ?? ""), String(form.get("message") ?? ""));
+  } catch (e) {
+    redirect(`/ayarlar?gb_hata=${encodeURIComponent(e instanceof Error ? e.message : "Gönderilemedi")}#geribildirim`);
+  }
+  revalidatePath("/ayarlar");
+  redirect("/ayarlar?gb=1#geribildirim");
 }

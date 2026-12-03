@@ -7,6 +7,7 @@ import { ADMIN_COOKIE, LONG_COOKIE_SECONDS, adminCookieValue, cookieBase, isAppK
 import { deleteUserCompletely } from "@/lib/data/users";
 import { runSchema } from "@/lib/data/setup";
 import { createInvite, deleteInvite } from "@/lib/data/invites";
+import { deleteFeedback, setFeedbackStatus } from "@/lib/data/feedback";
 
 export async function adminGirisAction(form: FormData) {
   const key = String(form.get("key") ?? "");
@@ -52,4 +53,22 @@ export async function deleteInviteAction(form: FormData) {
   if (!code) return;
   await deleteInvite(code);
   revalidatePath("/admin");
+}
+
+export async function setFeedbackStatusAction(form: FormData) {
+  await requireAdmin();
+  const id = String(form.get("id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  await setFeedbackStatus(id, String(form.get("status") ?? ""));
+  revalidatePath("/admin");
+  redirect("/admin#geribildirim");
+}
+
+export async function deleteFeedbackAction(form: FormData) {
+  await requireAdmin();
+  const id = String(form.get("id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  await deleteFeedback(id);
+  revalidatePath("/admin");
+  redirect("/admin#geribildirim");
 }
