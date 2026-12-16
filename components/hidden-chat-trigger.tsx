@@ -34,8 +34,12 @@ export function HiddenChatTrigger({ href, children, className }: { href: string 
         if (timer.current) clearTimeout(timer.current);
         timer.current = null;
       }}
+      onPointerCancel={() => {
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = null;
+      }}
       onContextMenu={(e) => e.preventDefault()}
-      style={{ WebkitTouchCallout: "none" }}
+      style={{ WebkitTouchCallout: "none", touchAction: "manipulation" }}
     >
       {children}
     </h1>

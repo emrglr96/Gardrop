@@ -72,6 +72,7 @@
 html {
   color-scheme: light dark;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; /* çift dokunuşla yakınlaştırma ve dokunma gecikmesi olmasın */
 }
 
 body {

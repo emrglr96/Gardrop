@@ -26,14 +26,38 @@ export function ChatView({ chatId, meId, partnerName, initial, back }: { chatId:
   const [showEmoji, setShowEmoji] = useState(false);
   const [lightbox, setLightbox] = useState<string | null>(null);
   const lastRef = useRef<string | null>(initial.length ? initial[initial.length - 1].created_at : null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  // Klavye açılınca görünür alan küçülür; kutu klavyenin hemen üstünde kalsın diye görünür alanı izleriz.
+  const [vv, setVv] = useState<{ h: number; top: number; kb: boolean } | null>(null);
 
-  const scrollDown = useCallback(() => bottomRef.current?.scrollIntoView({ block: "end" }), []);
+  const scrollDown = useCallback(() => {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, []);
   useEffect(() => {
     scrollDown();
   }, [messages.length, scrollDown]);
+
+  useEffect(() => {
+    const v = window.visualViewport;
+    if (!v) return;
+    const on = () => {
+      setVv({ h: Math.round(v.height), top: Math.round(v.offsetTop), kb: v.height < window.innerHeight - 100 });
+      window.scrollTo(0, 0);
+      scrollDown();
+    };
+    on();
+    v.addEventListener("resize", on);
+    v.addEventListener("scroll", on);
+    document.documentElement.classList.add("overflow-hidden");
+    return () => {
+      v.removeEventListener("resize", on);
+      v.removeEventListener("scroll", on);
+      document.documentElement.classList.remove("overflow-hidden");
+    };
+  }, [scrollDown]);
 
   const poll = useCallback(async () => {
     try {
@@ -112,8 +136,8 @@ export function ChatView({ chatId, meId, partnerName, initial, back }: { chatId:
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-bg/90 px-4 py-3 backdrop-blur">
+    <div className="fixed inset-x-0 top-0 z-50 mx-auto flex h-dvh max-w-lg flex-col bg-bg" style={vv ? { height: vv.h, top: vv.top } : undefined}>
+      <header className="flex shrink-0 items-center gap-2 border-b border-border bg-bg px-4 py-3" style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}>
         <Link href={back} aria-label="Geri" className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full">
           <IconChevronLeft />
         </Link>
@@ -123,7 +147,7 @@ export function ChatView({ chatId, meId, partnerName, initial, back }: { chatId:
         </div>
       </header>
 
-      <ul className="flex flex-1 flex-col gap-2 px-4 py-4">
+      <ul ref={listRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-4 [overscroll-behavior:contain]">
         {messages.length === 0 && <li className="py-10 text-center text-sm text-muted">Henüz mesaj yok. İlk sen yaz.</li>}
         {messages.map((m) => {
           const mine = m.sender_id === meId;
@@ -149,10 +173,9 @@ export function ChatView({ chatId, meId, partnerName, initial, back }: { chatId:
             </li>
           );
         })}
-        <div ref={bottomRef} />
       </ul>
 
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-border bg-bg/95 p-3 backdrop-blur">
+      <div className="shrink-0 border-t border-border bg-bg p-3" style={{ paddingBottom: vv?.kb ? "0.75rem" : "max(0.75rem, env(safe-area-inset-bottom))" }}>
         {preview && (
           <div className="relative mb-2 inline-block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -192,7 +215,10 @@ export function ChatView({ chatId, meId, partnerName, initial, back }: { chatId:
             }}
             rows={1}
             placeholder="Mesaj"
-            className="input max-h-32 min-h-11 flex-1 resize-none py-2.5"
+            autoComplete="off"
+            enterKeyHint="enter"
+            onFocus={() => setTimeout(scrollDown, 300)}
+            className="input max-h-32 min-h-11 flex-1 resize-none py-2.5 [touch-action:manipulation]"
           />
           <button type="button" className="btn-primary h-11 shrink-0 px-4" disabled={busy || (!text.trim() && !file)} onClick={send}>
             {busy ? "…" : "Gönder"}
