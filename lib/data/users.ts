@@ -2,7 +2,7 @@ import "server-only";
 import { sql } from "@/lib/db";
 import { randomKey, sha256Hex } from "@/lib/crypto";
 import { DEFAULT_WARDROBES, GENDERS, type Gender } from "@/lib/constants";
-import { deleteUserPhotos } from "@/lib/storage";
+import { deletePrefix, deleteUserPhotos } from "@/lib/storage";
 import type { User } from "@/lib/types";
 
 
@@ -69,6 +69,19 @@ export async function listUsersForAdmin(): Promise<AdminUserRow[]> {
 /** Kişiyi, tüm verisini ve Blob'daki fotoğraflarını siler. */
 export async function deleteUserCompletely(userId: string) {
   await deleteUserPhotos(userId);
+  // Katıldığı sohbetlerin fotoğrafları (chat/<chat_id>/) — tablo yoksa geç
+  try {
+    const chats = (await sql()`select id from chats where user_a = ${userId} or user_b = ${userId}`) as { id: string }[];
+    for (const c of chats) await deletePrefix(`chat/${c.id}/`).catch(() => undefined);
+  } catch {
+    /* chats tablosu henüz yok */
+  }
   await sql()`delete from users where id = ${userId}`;
 }
 
+
+export async function getUserById(id: string): Promise<User | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const rows = (await sql()`select id, name, gender, created_at, last_seen_at from users where id = ${id} limit 1`) as unknown as User[];
+  return rows[0] ?? null;
+}

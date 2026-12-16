@@ -106,3 +106,30 @@ create table if not exists feedback (
   created_at timestamptz default now()
 );
 create index if not exists feedback_user_idx on feedback(user_id, created_at desc);
+
+-- Gizli sohbet: yöneticinin eşleştirdiği iki kişi. Mesajları yalnızca ikisi görür.
+create table if not exists chats (
+  id uuid primary key default gen_random_uuid(),
+  user_a uuid not null references users on delete cascade,
+  user_b uuid not null references users on delete cascade,
+  wardrobe_a uuid references wardrobes on delete set null,   -- A'nın gizli çekmecesi
+  wardrobe_b uuid references wardrobes on delete set null,
+  created_at timestamptz default now(),
+  unique (user_a, user_b)
+);
+create table if not exists chat_messages (
+  id uuid primary key default gen_random_uuid(),
+  chat_id uuid not null references chats on delete cascade,
+  sender_id uuid not null references users on delete cascade,
+  body text,
+  photo_path text,                          -- chat/<chat_id>/<id>.webp
+  thumb_path text,
+  created_at timestamptz default now()
+);
+create index if not exists chat_messages_idx on chat_messages(chat_id, created_at);
+create table if not exists chat_reads (
+  chat_id uuid references chats on delete cascade,
+  user_id uuid references users on delete cascade,
+  last_read_at timestamptz not null default now(),
+  primary key (chat_id, user_id)
+);

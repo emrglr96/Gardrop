@@ -5,7 +5,7 @@ import { put, del, get, list } from "@vercel/blob";
  * Fotoğraflar Vercel Blob'da, private erişimle durur. Yol: "<bucket>/<user_id>/<dosya>".
  * Dışarıdan açılamaz; /api/foto/<yol> route'u kimliği doğrulayıp akıtır.
  */
-export type Bucket = "items" | "fits";
+export type Bucket = "items" | "fits" | "chat";
 
 export function photoPath(bucket: Bucket, userId: string, file: string): string {
   return `${bucket}/${userId}/${file}`;
@@ -30,6 +30,16 @@ export async function deletePhotos(paths: string[]) {
 /** Yolu yetkili kişi için akıtır. Yol prefix'i çağıran tarafından doğrulanmış olmalı. */
 export async function readPhoto(path: string, ifNoneMatch?: string) {
   return get(path, { access: "private", ifNoneMatch });
+}
+
+/** Bir önekin altındaki her şeyi siler (örn. chat/<chat_id>/). */
+export async function deletePrefix(prefix: string) {
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix, cursor, limit: 1000 });
+    if (page.blobs.length) await del(page.blobs.map((b) => b.url));
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
 }
 
 /** Kişinin tüm fotoğraflarını siler (hesap silme). */

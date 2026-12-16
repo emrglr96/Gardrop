@@ -7,13 +7,16 @@ import { listItems } from "@/lib/data/items";
 import { WARDROBE_COLOR_HEX, wardrobeKindImage } from "@/lib/constants";
 import { ItemGrid } from "@/components/item-grid";
 import { IconChevronLeft, IconPlus, IconSettings } from "@/components/icons";
+import { HiddenChatTrigger } from "@/components/hidden-chat-trigger";
+import { listMyChats } from "@/lib/data/chats";
 
 export default async function WardrobePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
   const { id } = await params;
   const w = await getWardrobe(user.id, id);
   if (!w) notFound();
-  const items = await listItems(user.id, { wardrobeId: w.id });
+  const [items, chats] = await Promise.all([listItems(user.id, { wardrobeId: w.id }), listMyChats(user.id).catch(() => [])]);
+  const chat = chats.find((c) => c.wardrobe_id === w.id) ?? null;
   const hex = WARDROBE_COLOR_HEX[w.color];
   const n = items.length;
 
@@ -32,7 +35,9 @@ export default async function WardrobePage({ params }: { params: Promise<{ id: s
         </div>
         <div className="absolute inset-x-0 bottom-0 p-4 text-white">
           <span className="mb-2 block h-2.5 w-10 rounded-full" style={{ background: hex }} />
-          <h1 className="text-2xl font-semibold leading-tight drop-shadow">{w.name}</h1>
+          <HiddenChatTrigger href={chat ? `/sohbet/${chat.id}` : null} className="text-2xl font-semibold leading-tight drop-shadow">
+            {w.name}
+          </HiddenChatTrigger>
           <p className="text-sm text-white/80">{n === 0 ? "Henüz boş" : `${n} parça`}</p>
         </div>
       </div>

@@ -8,6 +8,8 @@ import { deleteUserCompletely } from "@/lib/data/users";
 import { runSchema } from "@/lib/data/setup";
 import { createInvite, deleteInvite } from "@/lib/data/invites";
 import { deleteFeedback, setFeedbackStatus } from "@/lib/data/feedback";
+import { createChat, deleteChat } from "@/lib/data/chats";
+import { getUserById } from "@/lib/data/users";
 
 export async function adminGirisAction(form: FormData) {
   const key = String(form.get("key") ?? "");
@@ -71,4 +73,28 @@ export async function deleteFeedbackAction(form: FormData) {
   await deleteFeedback(id);
   revalidatePath("/admin");
   redirect("/admin#geribildirim");
+}
+
+export async function createChatAction(form: FormData) {
+  await requireAdmin();
+  const a = String(form.get("user_a") ?? "");
+  const b = String(form.get("user_b") ?? "");
+  const [ua, ub] = await Promise.all([getUserById(a), getUserById(b)]);
+  if (!ua || !ub) redirect("/admin?hata=" + encodeURIComponent("Kişi bulunamadı.") + "#sohbet");
+  try {
+    await createChat({ id: ua.id, gender: ua.gender }, { id: ub.id, gender: ub.gender });
+  } catch (e) {
+    redirect("/admin?hata=" + encodeURIComponent(e instanceof Error ? e.message : "Olmadı") + "#sohbet");
+  }
+  revalidatePath("/", "layout");
+  redirect("/admin#sohbet");
+}
+
+export async function deleteChatAction(form: FormData) {
+  await requireAdmin();
+  const id = String(form.get("id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  await deleteChat(id);
+  revalidatePath("/", "layout");
+  redirect("/admin#sohbet");
 }

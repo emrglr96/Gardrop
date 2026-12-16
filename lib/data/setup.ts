@@ -21,7 +21,7 @@ export async function runSchema(): Promise<{ ok: true } | { ok: false; error: st
   }
 }
 
-const NEED_TABLES = ["users", "wardrobes", "items", "outfits", "outfit_items", "wears", "invites", "feedback"];
+const NEED_TABLES = ["users", "wardrobes", "items", "outfits", "outfit_items", "wears", "invites", "feedback", "chats", "chat_messages", "chat_reads"];
 // Sonradan eklenen sütunlar: biri eksikse şema yeniden çalıştırılmalı.
 const NEED_COLUMNS: [string, string][] = [
   ["users", "gender"],

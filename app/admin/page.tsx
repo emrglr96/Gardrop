@@ -7,6 +7,8 @@ import { storageConfigured } from "@/lib/storage";
 import { formatDate } from "@/lib/format";
 import { ConfirmButton } from "@/components/confirm-button";
 import { adminCikisAction, createInviteAction, deleteFeedbackAction, deleteInviteAction, deleteUserAction, runSchemaAction, setFeedbackStatusAction } from "./actions";
+import { createChatAction, deleteChatAction } from "./actions";
+import { listChatsForAdmin, type AdminChatRow } from "@/lib/data/chats";
 import { FEEDBACK_KIND_LABELS, FEEDBACK_STATUSES, FEEDBACK_STATUS_LABELS, listFeedbackForAdmin, type Feedback } from "@/lib/data/feedback";
 import { inviteUsable, listInvites, type Invite } from "@/lib/data/invites";
 import { CopyButton } from "@/components/copy-button";
@@ -24,10 +26,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   let users: Awaited<ReturnType<typeof listUsersForAdmin>> = [];
   let invites: Invite[] = [];
   let feedback: Feedback[] = [];
+  let chats: AdminChatRow[] = [];
   let listError: string | undefined;
   if (schema.ready) {
     try {
-      [users, invites, feedback] = await Promise.all([listUsersForAdmin(), listInvites(), listFeedbackForAdmin()]);
+      [users, invites, feedback, chats] = await Promise.all([listUsersForAdmin(), listInvites(), listFeedbackForAdmin(), listChatsForAdmin()]);
     } catch (e) {
       listError = e instanceof Error ? e.message : String(e);
     }
@@ -120,6 +123,62 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 </li>
               );
             })}
+          </ul>
+        </section>
+      )}
+
+      {schema.ready && (
+        <section id="sohbet" className="card mb-4">
+          <h2 className="mb-1 font-semibold">Gizli sohbet</h2>
+          <p className="mb-3 text-sm text-muted">
+            İki kişiyi eşleştir. İkisinin de ana sayfasına bir çorap çekmecesi gelir; çekmece sayfasında başlığa uzun basınca sohbet
+            açılır. Mesajları yalnızca ikisi görür; burada içerik gösterilmez.
+          </p>
+          <form action={createChatAction} className="mb-3 flex flex-col gap-2 rounded-2xl bg-surface-2 p-3">
+            <div className="grid grid-cols-2 gap-2">
+              <select name="user_a" className="input bg-surface" required defaultValue="" aria-label="Birinci kişi">
+                <option value="" disabled>
+                  Kişi 1
+                </option>
+                {users.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name}
+                  </option>
+                ))}
+              </select>
+              <select name="user_b" className="input bg-surface" required defaultValue="" aria-label="İkinci kişi">
+                <option value="" disabled>
+                  Kişi 2
+                </option>
+                {users.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button className="btn-primary">Eşleştir</button>
+          </form>
+          {chats.length === 0 && <p className="text-sm text-muted">Eşleşme yok.</p>}
+          <ul className="divide-y divide-border">
+            {chats.map((c) => (
+              <li key={c.id} className="flex items-center gap-3 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium">
+                    {c.name_a} ↔ {c.name_b}
+                  </p>
+                  <p className="text-xs text-muted">
+                    {c.message_count} mesaj · {formatDate(c.created_at)}
+                  </p>
+                </div>
+                <form action={deleteChatAction}>
+                  <input type="hidden" name="id" value={c.id} />
+                  <ConfirmButton message={`${c.name_a} ↔ ${c.name_b} sohbeti ve tüm mesajları silinsin mi? Çekmeceler kalır.`} className="btn-danger px-3 py-2 text-sm">
+                    Sil
+                  </ConfirmButton>
+                </form>
+              </li>
+            ))}
           </ul>
         </section>
       )}
